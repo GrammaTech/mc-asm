@@ -1,3 +1,6 @@
+0.4.1:
+- Now building Linux packages for Python 3.11
+
 0.4.0:
 - Added support for MIPS.
 

@@ -1,23 +1,10 @@
-FROM quay.io/pypa/manylinux2010_x86_64
+FROM quay.io/pypa/manylinux2014_x86_64
 
 WORKDIR /gt
 
 ENV PATH="${PATH}:/opt/python/cp36-cp36m/bin/"
 
 RUN yum install -y ninja-build xz wget
-
-# The version of cmake in the manylinux2010 container is ancient (2.8), so
-# grab our own updated version.
-RUN wget https://github.com/Kitware/CMake/releases/download/v3.18.4/cmake-3.18.4.tar.gz && \
-    tar -xf cmake-3.18.4.tar.gz && \
-    rm cmake-3.18.4.tar.gz
-
-RUN cd cmake-3.18.4 && \
-    ./bootstrap --parallel=8 -- -DCMAKE_USE_OPENSSL=OFF && \
-    make -j8 && \
-    make install && \
-    cd .. && \
-    rm -rf cmake-3.18.4
 
 RUN wget https://github.com/llvm/llvm-project/releases/download/llvmorg-14.0.6/llvm-14.0.6.src.tar.xz && \
     tar -xf llvm-14.0.6.src.tar.xz && \

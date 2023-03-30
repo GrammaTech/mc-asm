@@ -36,7 +36,7 @@ check-format:
 build-linux:
   stage: build
   needs: [check-format]
-  image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14
+  image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14-manylinux2014
   artifacts:
     name: "$CI_COMMIT_REF_NAME-$CI_JOB_NAME"
     paths:
@@ -47,6 +47,7 @@ build-linux:
     - python3.8 -m build --wheel
     - python3.9 -m build --wheel
     - python3.10 -m build --wheel
+    - python3.11 -m build --wheel
     - find dist -name \*.whl -print0 | xargs -0 -n1 auditwheel repair -w dist/wheelhouse
     - cp dist/wheelhouse/*.whl ./
 
@@ -95,6 +96,10 @@ test-linux-py39:
 
 test-linux-py310:
   image: python:3.10-slim
+  <<: *test_linux
+
+test-linux-py311:
+  image: python:3.11-slim
   <<: *test_linux
 
 # This job ensures that:

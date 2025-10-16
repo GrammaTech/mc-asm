@@ -31,6 +31,8 @@ std::shared_ptr<Expr> mc::wrap(std::shared_ptr<ParserState> State,
     if (State->TheTriple.isAArch64()) {
       return std::make_shared<TargetExprAArch64>(State,
                                                  const_cast<MCExpr*>(Expr));
+    } else if (State->TheTriple.isMIPS()) {
+      return std::make_shared<TargetExprMips>(State, const_cast<MCExpr*>(Expr));
     } else {
       return std::make_shared<TargetExpr>(State, const_cast<MCExpr*>(Expr));
     }
@@ -489,7 +491,10 @@ void mc::register_module(py::module& mcasm) {
       .def_property_readonly("variant_kind_name",
                              &TargetExprAArch64::get_variant_kind_name);
 
-  py_class_t<TargetExprMips, TargetExpr>(mc, "TargetExprMips");
+  py_class_t<TargetExprMips, TargetExpr>(mc, "TargetExprMips")
+      .def_property_readonly("sub_expr", &TargetExprMips::get_sub_expr)
+      .def_property_readonly("variant_kind_name",
+                             &TargetExprMips::get_variant_kind_name);
 
   auto binary_expr = py_class_t<BinaryExpr, Expr>(mc, "BinaryExpr")
                          .def_property_readonly("lhs", &BinaryExpr::get_lhs)

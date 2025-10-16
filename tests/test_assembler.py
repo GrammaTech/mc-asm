@@ -28,16 +28,35 @@ class MockAdaptor(mcasm.Streamer):
 
 
 @pytest.mark.parametrize(
-    ("syntax", "src"),
+    ("assembler", "syntax", "src", "byte_str"),
     (
-        (mcasm.X86Syntax.ATT, "mov %esp, %ebp"),
-        (mcasm.X86Syntax.INTEL, "mov ebp, esp"),
+        (
+            "x86_64-linux-gnu",
+            mcasm.X86Syntax.ATT,
+            "mov %esp, %ebp",
+            b"\x89\xE5",
+        ),
+        (
+            "x86_64-linux-gnu",
+            mcasm.X86Syntax.INTEL,
+            "mov ebp, esp",
+            b"\x89\xE5",
+        ),
+        (
+            "mips-linux-gnu",
+            mcasm.X86Syntax.ATT,
+            "mfhi $k1",
+            b"\x00\x00\xd8\x10",
+        ),
     ),
 )
-def test_instruction(syntax: mcasm.X86Syntax, src: str):
-    asm = mcasm.Assembler("x86_64-linux-gnu")
-    assert asm.x86_syntax == mcasm.X86Syntax.ATT
-    asm.x86_syntax = syntax
+def test_instruction(
+    assembler: str, syntax: mcasm.X86Syntax, src: str, byte_str: str
+):
+    asm = mcasm.Assembler(assembler)
+    if assembler == "x86_64-linux-gnu":
+        assert asm.x86_syntax == mcasm.X86Syntax.ATT
+        asm.x86_syntax = syntax
     streamer = Mock(spec=mcasm.Streamer)
     assert asm.assemble(MockAdaptor(streamer), src)
 
@@ -56,7 +75,7 @@ def test_instruction(syntax: mcasm.X86Syntax, src: str):
 
     assert streamer.emit_instruction.called_once()
     state, inst, bytes, fixups = streamer.emit_instruction.call_args[0]
-    assert bytes == b"\x89\xE5"
+    assert bytes == byte_str
     assert inst.desc.is_move_reg
     assert fixups == []
 

@@ -2466,6 +2466,13 @@ public:
           }
         });
 
+    State->IP.reset(TheTarget->createMCInstPrinter(TheTriple, 0, *State->MAI,
+                                                   *State->MCII, *State->MRI));
+    raw_ostream& NullOstream = nulls();
+    formatted_raw_ostream FormattedNullOstream(NullOstream);
+    TheTarget->createAsmTargetStreamer(*State->Str, FormattedNullOstream,
+                                       State->IP.get(), false);
+
     State->Parser.reset(
         createMCAsmParser(State->SM, *State->Ctx, *State->Str, *State->MAI));
     State->TAP.reset(TheTarget->createMCAsmParser(

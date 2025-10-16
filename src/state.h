@@ -37,6 +37,7 @@ public:
   std::unique_ptr<llvm::MCRegisterInfo> MRI;
   std::unique_ptr<llvm::MCAsmInfo> MAI;
   std::unique_ptr<llvm::MCInstrInfo> MCII;
+  std::unique_ptr<llvm::MCInstPrinter> IP;
   std::unique_ptr<llvm::MCSubtargetInfo> STI;
   std::unique_ptr<llvm::MCAsmBackend> MAB;
   llvm::SourceMgr SM;

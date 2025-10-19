@@ -2468,10 +2468,12 @@ public:
 
     State->IP.reset(TheTarget->createMCInstPrinter(TheTriple, 0, *State->MAI,
                                                    *State->MCII, *State->MRI));
-    raw_ostream& NullOstream = nulls();
-    formatted_raw_ostream FormattedNullOstream(NullOstream);
-    TheTarget->createAsmTargetStreamer(*State->Str, FormattedNullOstream,
-                                       State->IP.get(), false);
+
+    State->NullOstream = std::make_unique<llvm::raw_null_ostream>();
+    State->FormattedNullOstream =
+        std::make_unique<llvm::formatted_raw_ostream>(*State->NullOstream);
+    TheTarget->createAsmTargetStreamer(
+        *State->Str, *State->FormattedNullOstream, State->IP.get(), false);
 
     State->Parser.reset(
         createMCAsmParser(State->SM, *State->Ctx, *State->Str, *State->MAI));

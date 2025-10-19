@@ -493,8 +493,36 @@ void mc::register_module(py::module& mcasm) {
 
   py_class_t<TargetExprMips, TargetExpr>(mc, "TargetExprMips")
       .def_property_readonly("sub_expr", &TargetExprMips::get_sub_expr)
-      .def_property_readonly("variant_kind_name",
-                             &TargetExprMips::get_variant_kind_name);
+      .def_property_readonly("variant_kind", &TargetExprMips::get_variant_kind);
+
+  py::enum_<MipsMCExpr::MipsExprKind>(mc, "MipsExprKind")
+      .value("None_", MipsMCExpr::MEK_None)
+      .value("CALL_HI16", MipsMCExpr::MEK_CALL_HI16)
+      .value("CALL_LO16", MipsMCExpr::MEK_CALL_LO16)
+      .value("DTPREL", MipsMCExpr::MEK_DTPREL)
+      .value("DTPREL_HI", MipsMCExpr::MEK_DTPREL_HI)
+      .value("DTPREL_LO", MipsMCExpr::MEK_DTPREL_LO)
+      .value("GOT", MipsMCExpr::MEK_GOT)
+      .value("GOTTPREL", MipsMCExpr::MEK_GOTTPREL)
+      .value("GOT_CALL", MipsMCExpr::MEK_GOT_CALL)
+      .value("GOT_DISP", MipsMCExpr::MEK_GOT_DISP)
+      .value("GOT_HI16", MipsMCExpr::MEK_GOT_HI16)
+      .value("GOT_LO16", MipsMCExpr::MEK_GOT_LO16)
+      .value("GOT_OFST", MipsMCExpr::MEK_GOT_OFST)
+      .value("GOT_PAGE", MipsMCExpr::MEK_GOT_PAGE)
+      .value("GPREL", MipsMCExpr::MEK_GPREL)
+      .value("HI", MipsMCExpr::MEK_HI)
+      .value("HIGHER", MipsMCExpr::MEK_HIGHER)
+      .value("HIGHEST", MipsMCExpr::MEK_HIGHEST)
+      .value("LO", MipsMCExpr::MEK_LO)
+      .value("NEG", MipsMCExpr::MEK_NEG)
+      .value("PCREL_HI16", MipsMCExpr::MEK_PCREL_HI16)
+      .value("PCREL_LO16", MipsMCExpr::MEK_PCREL_LO16)
+      .value("TLSGD", MipsMCExpr::MEK_TLSGD)
+      .value("TLSLDM", MipsMCExpr::MEK_TLSLDM)
+      .value("TPREL_HI", MipsMCExpr::MEK_TPREL_HI)
+      .value("TPREL_LO", MipsMCExpr::MEK_TPREL_LO)
+      .value("Special", MipsMCExpr::MEK_Special);
 
   auto binary_expr = py_class_t<BinaryExpr, Expr>(mc, "BinaryExpr")
                          .def_property_readonly("lhs", &BinaryExpr::get_lhs)

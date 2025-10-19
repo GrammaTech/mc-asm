@@ -350,22 +350,8 @@ public:
   auto get_sub_expr() const {
     return wrap(State, llvm::cast<llvm::MipsMCExpr>(Value)->getSubExpr());
   }
-  auto get_variant_kind_name() const {
-    switch (llvm::cast<llvm::MipsMCExpr>(Value)->getKind()) {
-    case llvm::MipsMCExpr::MipsExprKind::MEK_GOT:
-      return "got";
-    case llvm::MipsMCExpr::MipsExprKind::MEK_HI:
-      return "hi";
-    case llvm::MipsMCExpr::MipsExprKind::MEK_LO:
-      return "lo";
-    case llvm::MipsMCExpr::MipsExprKind::MEK_PCREL_HI16:
-      return "pcrel_hi";
-    case llvm::MipsMCExpr::MipsExprKind::MEK_PCREL_LO16:
-      return "pcrel_lo";
-    default:
-      break;
-    }
-    return "";
+  auto get_variant_kind() const {
+    return (int)llvm::cast<llvm::MipsMCExpr>(Value)->getKind();
   }
 };
 

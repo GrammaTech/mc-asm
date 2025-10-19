@@ -47,6 +47,8 @@ public:
   std::unique_ptr<FriendlyStreamer> Str;
   std::unique_ptr<llvm::MCAsmParser> Parser;
   std::unique_ptr<llvm::MCTargetAsmParser> TAP;
+  std::unique_ptr<llvm::raw_ostream> NullOstream;
+  std::unique_ptr<llvm::formatted_raw_ostream> FormattedNullOstream;
 };
 
 template <typename T> class ValueWithState {

@@ -2,6 +2,7 @@
 #define EXPR_H
 
 #include "../src/llvm-headers/AArch64MCExpr.h"
+#include "../src/llvm-headers/MipsMCExpr.h"
 #include "state.h"
 #include <llvm/MC/MCExpr.h>
 #include <pybind11/pybind11.h>
@@ -345,6 +346,13 @@ public:
 class TargetExprMips : public TargetExpr {
 public:
   using TargetExpr::TargetExpr;
+
+  auto get_sub_expr() const {
+    return wrap(State, llvm::cast<llvm::MipsMCExpr>(Value)->getSubExpr());
+  }
+  auto get_variant_kind() const {
+    return (int)llvm::cast<llvm::MipsMCExpr>(Value)->getKind();
+  }
 };
 
 // section subclasses

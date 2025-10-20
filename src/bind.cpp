@@ -2466,6 +2466,15 @@ public:
           }
         });
 
+    State->IP.reset(TheTarget->createMCInstPrinter(TheTriple, 0, *State->MAI,
+                                                   *State->MCII, *State->MRI));
+
+    State->NullOstream = std::make_unique<llvm::raw_null_ostream>();
+    State->FormattedNullOstream =
+        std::make_unique<llvm::formatted_raw_ostream>(*State->NullOstream);
+    TheTarget->createAsmTargetStreamer(
+        *State->Str, *State->FormattedNullOstream, State->IP.get(), false);
+
     State->Parser.reset(
         createMCAsmParser(State->SM, *State->Ctx, *State->Str, *State->MAI));
     State->TAP.reset(TheTarget->createMCAsmParser(

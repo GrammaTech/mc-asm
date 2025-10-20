@@ -1,9 +1,11 @@
-"""Wrappers for LLVM MC classes"""
+"""
+Wrappers for LLVM MC classes
+"""
 from __future__ import annotations
-import mcasm._core.mc
+import collections.abc
 import typing
 
-__all__ = [
+__all__: list[str] = [
     "AssemblerFlag",
     "BinaryExpr",
     "ConstantExpr",
@@ -15,6 +17,7 @@ __all__ = [
     "FixupKindInfo",
     "Instruction",
     "InstructionDesc",
+    "MipsExprKind",
     "Register",
     "Section",
     "SectionCOFF",
@@ -27,11 +30,10 @@ __all__ = [
     "TargetExpr",
     "TargetExprAArch64",
     "TargetExprMips",
-    "VersionMinType"
+    "VersionMinType",
 ]
 
-
-class AssemblerFlag():
+class AssemblerFlag:
     """
     Members:
 
@@ -45,159 +47,36 @@ class AssemblerFlag():
 
       Code64
     """
-    def __eq__(self, other: object) -> bool: ...
+
+    Code16: typing.ClassVar[AssemblerFlag]  # value = <AssemblerFlag.Code16: 2>
+    Code32: typing.ClassVar[AssemblerFlag]  # value = <AssemblerFlag.Code32: 3>
+    Code64: typing.ClassVar[AssemblerFlag]  # value = <AssemblerFlag.Code64: 4>
+    SubsectionsViaSymbols: typing.ClassVar[
+        AssemblerFlag
+    ]  # value = <AssemblerFlag.SubsectionsViaSymbols: 1>
+    SyntaxUnified: typing.ClassVar[
+        AssemblerFlag
+    ]  # value = <AssemblerFlag.SyntaxUnified: 0>
+    __members__: typing.ClassVar[
+        dict[str, AssemblerFlag]
+    ]  # value = {'SyntaxUnified': <AssemblerFlag.SyntaxUnified: 0>, 'SubsectionsViaSymbols': <AssemblerFlag.SubsectionsViaSymbols: 1>, 'Code16': <AssemblerFlag.Code16: 2>, 'Code32': <AssemblerFlag.Code32: 3>, 'Code64': <AssemblerFlag.Code64: 4>}
+    def __eq__(self, other: typing.Any) -> bool: ...
     def __getstate__(self) -> int: ...
     def __hash__(self) -> int: ...
     def __index__(self) -> int: ...
-    def __init__(self, value: int) -> None: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
     def __int__(self) -> int: ...
-    def __ne__(self, other: object) -> bool: ...
+    def __ne__(self, other: typing.Any) -> bool: ...
     def __repr__(self) -> str: ...
-    def __setstate__(self, state: int) -> None: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
+    def __str__(self) -> str: ...
     @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
+    def name(self) -> str: ...
     @property
-    def value(self) -> int:
-        """
-        :type: int
-        """
-    Code16: mcasm._core.mc.AssemblerFlag # value = <AssemblerFlag.Code16: 2>
-    Code32: mcasm._core.mc.AssemblerFlag # value = <AssemblerFlag.Code32: 3>
-    Code64: mcasm._core.mc.AssemblerFlag # value = <AssemblerFlag.Code64: 4>
-    SubsectionsViaSymbols: mcasm._core.mc.AssemblerFlag # value = <AssemblerFlag.SubsectionsViaSymbols: 1>
-    SyntaxUnified: mcasm._core.mc.AssemblerFlag # value = <AssemblerFlag.SyntaxUnified: 0>
-    __members__: dict # value = {'SyntaxUnified': <AssemblerFlag.SyntaxUnified: 0>, 'SubsectionsViaSymbols': <AssemblerFlag.SubsectionsViaSymbols: 1>, 'Code16': <AssemblerFlag.Code16: 2>, 'Code32': <AssemblerFlag.Code32: 3>, 'Code64': <AssemblerFlag.Code64: 4>}
-    pass
-class Expr():
-    @property
-    def location(self) -> SourceLocation:
-        """
-        :type: SourceLocation
-        """
-    pass
-class ConstantExpr(Expr):
-    @property
-    def size_in_bytes(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def value(self) -> int:
-        """
-        :type: int
-        """
-    pass
-class DataRegionType():
-    """
-    Members:
+    def value(self) -> int: ...
 
-      DataRegion
-
-      DataRegionJT8
-
-      DataRegionJT16
-
-      DataRegionJT32
-
-      DataRegionEnd
-    """
-    def __eq__(self, other: object) -> bool: ...
-    def __getstate__(self) -> int: ...
-    def __hash__(self) -> int: ...
-    def __index__(self) -> int: ...
-    def __init__(self, value: int) -> None: ...
-    def __int__(self) -> int: ...
-    def __ne__(self, other: object) -> bool: ...
-    def __repr__(self) -> str: ...
-    def __setstate__(self, state: int) -> None: ...
-    @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    @property
-    def value(self) -> int:
-        """
-        :type: int
-        """
-    DataRegion: mcasm._core.mc.DataRegionType # value = <DataRegionType.DataRegion: 0>
-    DataRegionEnd: mcasm._core.mc.DataRegionType # value = <DataRegionType.DataRegionEnd: 4>
-    DataRegionJT16: mcasm._core.mc.DataRegionType # value = <DataRegionType.DataRegionJT16: 2>
-    DataRegionJT32: mcasm._core.mc.DataRegionType # value = <DataRegionType.DataRegionJT32: 3>
-    DataRegionJT8: mcasm._core.mc.DataRegionType # value = <DataRegionType.DataRegionJT8: 1>
-    __members__: dict # value = {'DataRegion': <DataRegionType.DataRegion: 0>, 'DataRegionJT8': <DataRegionType.DataRegionJT8: 1>, 'DataRegionJT16': <DataRegionType.DataRegionJT16: 2>, 'DataRegionJT32': <DataRegionType.DataRegionJT32: 3>, 'DataRegionEnd': <DataRegionType.DataRegionEnd: 4>}
-    pass
-class Diagnostic():
-    class Kind():
-        """
-        Members:
-
-          Error
-
-          Warning
-
-          Remark
-
-          Note
-        """
-        def __eq__(self, other: object) -> bool: ...
-        def __getstate__(self) -> int: ...
-        def __hash__(self) -> int: ...
-        def __index__(self) -> int: ...
-        def __init__(self, value: int) -> None: ...
-        def __int__(self) -> int: ...
-        def __ne__(self, other: object) -> bool: ...
-        def __repr__(self) -> str: ...
-        def __setstate__(self, state: int) -> None: ...
-        @property
-        def name(self) -> str:
-            """
-            :type: str
-            """
-        @property
-        def value(self) -> int:
-            """
-            :type: int
-            """
-        Error: mcasm._core.mc.Diagnostic.Kind # value = <Kind.Error: 0>
-        Note: mcasm._core.mc.Diagnostic.Kind # value = <Kind.Note: 3>
-        Remark: mcasm._core.mc.Diagnostic.Kind # value = <Kind.Remark: 2>
-        Warning: mcasm._core.mc.Diagnostic.Kind # value = <Kind.Warning: 1>
-        __members__: dict # value = {'Error': <Kind.Error: 0>, 'Warning': <Kind.Warning: 1>, 'Remark': <Kind.Remark: 2>, 'Note': <Kind.Note: 3>}
-        pass
-    @property
-    def kind(self) -> Diagnostic.Kind:
-        """
-        :type: Diagnostic.Kind
-        """
-    @property
-    def lineno(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def message(self) -> str:
-        """
-        :type: str
-        """
-    @property
-    def offset(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def text(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class DwarfFrameInfo():
-    pass
 class BinaryExpr(Expr):
-    class Opcode():
+    class Opcode:
         """
         Members:
 
@@ -241,393 +120,445 @@ class BinaryExpr(Expr):
 
           Xor
         """
-        def __eq__(self, other: object) -> bool: ...
+
+        AShr: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.AShr: 16>
+        Add: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Add: 0>
+        And: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.And: 1>
+        Div: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Div: 2>
+        EQ: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.EQ: 3>
+        GT: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.GT: 4>
+        GTE: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.GTE: 5>
+        LAnd: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.LAnd: 6>
+        LOr: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.LOr: 7>
+        LShr: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.LShr: 17>
+        LT: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.LT: 8>
+        LTE: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.LTE: 9>
+        Mod: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Mod: 10>
+        Mul: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Mul: 11>
+        NE: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.NE: 12>
+        Or: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Or: 13>
+        OrNot: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.OrNot: 14>
+        Shl: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Shl: 15>
+        Sub: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Sub: 18>
+        Xor: typing.ClassVar[BinaryExpr.Opcode]  # value = <Opcode.Xor: 19>
+        __members__: typing.ClassVar[
+            dict[str, BinaryExpr.Opcode]
+        ]  # value = {'Add': <Opcode.Add: 0>, 'And': <Opcode.And: 1>, 'Div': <Opcode.Div: 2>, 'EQ': <Opcode.EQ: 3>, 'GT': <Opcode.GT: 4>, 'GTE': <Opcode.GTE: 5>, 'LAnd': <Opcode.LAnd: 6>, 'LOr': <Opcode.LOr: 7>, 'LT': <Opcode.LT: 8>, 'LTE': <Opcode.LTE: 9>, 'Mod': <Opcode.Mod: 10>, 'Mul': <Opcode.Mul: 11>, 'NE': <Opcode.NE: 12>, 'Or': <Opcode.Or: 13>, 'OrNot': <Opcode.OrNot: 14>, 'Shl': <Opcode.Shl: 15>, 'AShr': <Opcode.AShr: 16>, 'LShr': <Opcode.LShr: 17>, 'Sub': <Opcode.Sub: 18>, 'Xor': <Opcode.Xor: 19>}
+        def __eq__(self, other: typing.Any) -> bool: ...
         def __getstate__(self) -> int: ...
         def __hash__(self) -> int: ...
         def __index__(self) -> int: ...
-        def __init__(self, value: int) -> None: ...
+        def __init__(self, value: typing.SupportsInt) -> None: ...
         def __int__(self) -> int: ...
-        def __ne__(self, other: object) -> bool: ...
+        def __ne__(self, other: typing.Any) -> bool: ...
         def __repr__(self) -> str: ...
-        def __setstate__(self, state: int) -> None: ...
+        def __setstate__(self, state: typing.SupportsInt) -> None: ...
+        def __str__(self) -> str: ...
         @property
-        def name(self) -> str:
-            """
-            :type: str
-            """
+        def name(self) -> str: ...
         @property
-        def value(self) -> int:
-            """
-            :type: int
-            """
-        AShr: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.AShr: 16>
-        Add: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Add: 0>
-        And: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.And: 1>
-        Div: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Div: 2>
-        EQ: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.EQ: 3>
-        GT: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.GT: 4>
-        GTE: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.GTE: 5>
-        LAnd: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.LAnd: 6>
-        LOr: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.LOr: 7>
-        LShr: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.LShr: 17>
-        LT: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.LT: 8>
-        LTE: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.LTE: 9>
-        Mod: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Mod: 10>
-        Mul: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Mul: 11>
-        NE: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.NE: 12>
-        Or: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Or: 13>
-        OrNot: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.OrNot: 14>
-        Shl: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Shl: 15>
-        Sub: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Sub: 18>
-        Xor: mcasm._core.mc.BinaryExpr.Opcode # value = <Opcode.Xor: 19>
-        __members__: dict # value = {'Add': <Opcode.Add: 0>, 'And': <Opcode.And: 1>, 'Div': <Opcode.Div: 2>, 'EQ': <Opcode.EQ: 3>, 'GT': <Opcode.GT: 4>, 'GTE': <Opcode.GTE: 5>, 'LAnd': <Opcode.LAnd: 6>, 'LOr': <Opcode.LOr: 7>, 'LT': <Opcode.LT: 8>, 'LTE': <Opcode.LTE: 9>, 'Mod': <Opcode.Mod: 10>, 'Mul': <Opcode.Mul: 11>, 'NE': <Opcode.NE: 12>, 'Or': <Opcode.Or: 13>, 'OrNot': <Opcode.OrNot: 14>, 'Shl': <Opcode.Shl: 15>, 'AShr': <Opcode.AShr: 16>, 'LShr': <Opcode.LShr: 17>, 'Sub': <Opcode.Sub: 18>, 'Xor': <Opcode.Xor: 19>}
-        pass
+        def value(self) -> int: ...
+
     @property
-    def lhs(self) -> Expr:
-        """
-        :type: Expr
-        """
+    def lhs(self) -> Expr: ...
     @property
-    def opcode(self) -> BinaryExpr.Opcode:
-        """
-        :type: BinaryExpr.Opcode
-        """
+    def opcode(self) -> BinaryExpr.Opcode: ...
     @property
-    def rhs(self) -> Expr:
-        """
-        :type: Expr
-        """
-    pass
-class Fixup():
+    def rhs(self) -> Expr: ...
+
+class ConstantExpr(Expr):
     @property
-    def kind_info(self) -> FixupKindInfo:
-        """
-        :type: FixupKindInfo
-        """
+    def size_in_bytes(self) -> int: ...
     @property
-    def offset(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def value(self) -> Expr:
-        """
-        :type: Expr
-        """
-    pass
-class FixupKindInfo():
-    @property
-    def bit_offset(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def bit_size(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def is_aligned_down_to_32_bits(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def is_constant(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def is_pc_rel(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def is_target_dependent(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class Instruction():
-    @property
-    def desc(self) -> InstructionDesc:
-        """
-        :type: InstructionDesc
-        """
-    @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    @property
-    def opcode(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def operands(self) -> typing.List[object]:
-        """
-        :type: typing.List[object]
-        """
-    pass
-class InstructionDesc():
-    @property
-    def can_fold_as_load(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def has_delay_slot(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def has_optional_def(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def has_unmodeled_side_effects(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def implicit_defs(self) -> typing.List[Register]:
-        """
-        :type: typing.List[Register]
-        """
-    @property
-    def implicit_uses(self) -> typing.List[Register]:
-        """
-        :type: typing.List[Register]
-        """
-    @property
-    def is_add(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_authenticated(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_barrier(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_bitcast(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_branch(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_call(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_compare(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_conditional_branch(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_convergent(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_extract_subreg_like(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_indirect_branch(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_insert_subreg_like(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_move_immediate(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_move_reg(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_not_duplicable(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_predicable(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_pseudo(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_reg_sequence_like(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_return(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_select(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_terminator(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_trap(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_unconditional_branch(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_variadic(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def may_load(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def may_raise_fp_exception(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def may_store(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def variadic_ops_are_defs(self) -> bool:
-        """
-        :type: bool
-        """
-    pass
-class Register():
-    @property
-    def id(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def is_physical_register(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def is_stack_slot(self) -> bool:
-        """
-        :type: bool
-        """
-    @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class Section():
-    @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class SectionCOFF(Section):
-    @property
-    def characteristics(self) -> int:
-        """
-        :type: int
-        """
-    pass
-class SectionELF(Section):
-    @property
-    def flags(self) -> int:
-        """
-        :type: int
-        """
-    @property
-    def type(self) -> int:
-        """
-        :type: int
-        """
-    pass
-class SectionMachO(Section):
-    @property
-    def segment_name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class SourceLocation():
-    def __iter__(self) -> typing.Iterator: ...
+    def value(self) -> int: ...
+
+class DataRegionType:
+    """
+    Members:
+
+      DataRegion
+
+      DataRegionJT8
+
+      DataRegionJT16
+
+      DataRegionJT32
+
+      DataRegionEnd
+    """
+
+    DataRegion: typing.ClassVar[
+        DataRegionType
+    ]  # value = <DataRegionType.DataRegion: 0>
+    DataRegionEnd: typing.ClassVar[
+        DataRegionType
+    ]  # value = <DataRegionType.DataRegionEnd: 4>
+    DataRegionJT16: typing.ClassVar[
+        DataRegionType
+    ]  # value = <DataRegionType.DataRegionJT16: 2>
+    DataRegionJT32: typing.ClassVar[
+        DataRegionType
+    ]  # value = <DataRegionType.DataRegionJT32: 3>
+    DataRegionJT8: typing.ClassVar[
+        DataRegionType
+    ]  # value = <DataRegionType.DataRegionJT8: 1>
+    __members__: typing.ClassVar[
+        dict[str, DataRegionType]
+    ]  # value = {'DataRegion': <DataRegionType.DataRegion: 0>, 'DataRegionJT8': <DataRegionType.DataRegionJT8: 1>, 'DataRegionJT16': <DataRegionType.DataRegionJT16: 2>, 'DataRegionJT32': <DataRegionType.DataRegionJT32: 3>, 'DataRegionEnd': <DataRegionType.DataRegionEnd: 4>}
+    def __eq__(self, other: typing.Any) -> bool: ...
+    def __getstate__(self) -> int: ...
+    def __hash__(self) -> int: ...
+    def __index__(self) -> int: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
+    def __int__(self) -> int: ...
+    def __ne__(self, other: typing.Any) -> bool: ...
+    def __repr__(self) -> str: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
     def __str__(self) -> str: ...
     @property
-    def lineno(self) -> int:
-        """
-        :type: int
-        """
+    def name(self) -> str: ...
     @property
-    def offset(self) -> int:
+    def value(self) -> int: ...
+
+class Diagnostic:
+    class Kind:
         """
-        :type: int
+        Members:
+
+          Error
+
+          Warning
+
+          Remark
+
+          Note
         """
+
+        Error: typing.ClassVar[Diagnostic.Kind]  # value = <Kind.Error: 0>
+        Note: typing.ClassVar[Diagnostic.Kind]  # value = <Kind.Note: 3>
+        Remark: typing.ClassVar[Diagnostic.Kind]  # value = <Kind.Remark: 2>
+        Warning: typing.ClassVar[Diagnostic.Kind]  # value = <Kind.Warning: 1>
+        __members__: typing.ClassVar[
+            dict[str, Diagnostic.Kind]
+        ]  # value = {'Error': <Kind.Error: 0>, 'Warning': <Kind.Warning: 1>, 'Remark': <Kind.Remark: 2>, 'Note': <Kind.Note: 3>}
+        def __eq__(self, other: typing.Any) -> bool: ...
+        def __getstate__(self) -> int: ...
+        def __hash__(self) -> int: ...
+        def __index__(self) -> int: ...
+        def __init__(self, value: typing.SupportsInt) -> None: ...
+        def __int__(self) -> int: ...
+        def __ne__(self, other: typing.Any) -> bool: ...
+        def __repr__(self) -> str: ...
+        def __setstate__(self, state: typing.SupportsInt) -> None: ...
+        def __str__(self) -> str: ...
+        @property
+        def name(self) -> str: ...
+        @property
+        def value(self) -> int: ...
+
+    @property
+    def kind(self) -> Diagnostic.Kind: ...
+    @property
+    def lineno(self) -> int: ...
+    @property
+    def message(self) -> str: ...
+    @property
+    def offset(self) -> int: ...
+    @property
+    def text(self) -> str: ...
+
+class DwarfFrameInfo:
     pass
-class Symbol():
+
+class Expr:
     @property
-    def is_temporary(self) -> bool:
-        """
-        :type: bool
-        """
+    def location(self) -> SourceLocation: ...
+
+class Fixup:
     @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class SymbolAttr():
+    def kind_info(self) -> FixupKindInfo: ...
+    @property
+    def offset(self) -> int: ...
+    @property
+    def value(self) -> Expr: ...
+
+class FixupKindInfo:
+    @property
+    def bit_offset(self) -> int: ...
+    @property
+    def bit_size(self) -> int: ...
+    @property
+    def is_aligned_down_to_32_bits(self) -> int: ...
+    @property
+    def is_constant(self) -> int: ...
+    @property
+    def is_pc_rel(self) -> int: ...
+    @property
+    def is_target_dependent(self) -> int: ...
+    @property
+    def name(self) -> str: ...
+
+class Instruction:
+    @property
+    def desc(self) -> InstructionDesc: ...
+    @property
+    def name(self) -> str: ...
+    @property
+    def opcode(self) -> int: ...
+    @property
+    def operands(self) -> list[typing.Any]: ...
+
+class InstructionDesc:
+    @property
+    def can_fold_as_load(self) -> bool: ...
+    @property
+    def has_delay_slot(self) -> bool: ...
+    @property
+    def has_optional_def(self) -> bool: ...
+    @property
+    def has_unmodeled_side_effects(self) -> bool: ...
+    @property
+    def implicit_defs(self) -> list[Register]: ...
+    @property
+    def implicit_uses(self) -> list[Register]: ...
+    @property
+    def is_add(self) -> bool: ...
+    @property
+    def is_authenticated(self) -> bool: ...
+    @property
+    def is_barrier(self) -> bool: ...
+    @property
+    def is_bitcast(self) -> bool: ...
+    @property
+    def is_branch(self) -> bool: ...
+    @property
+    def is_call(self) -> bool: ...
+    @property
+    def is_compare(self) -> bool: ...
+    @property
+    def is_conditional_branch(self) -> bool: ...
+    @property
+    def is_convergent(self) -> bool: ...
+    @property
+    def is_extract_subreg_like(self) -> bool: ...
+    @property
+    def is_indirect_branch(self) -> bool: ...
+    @property
+    def is_insert_subreg_like(self) -> bool: ...
+    @property
+    def is_move_immediate(self) -> bool: ...
+    @property
+    def is_move_reg(self) -> bool: ...
+    @property
+    def is_not_duplicable(self) -> bool: ...
+    @property
+    def is_predicable(self) -> bool: ...
+    @property
+    def is_pseudo(self) -> bool: ...
+    @property
+    def is_reg_sequence_like(self) -> bool: ...
+    @property
+    def is_return(self) -> bool: ...
+    @property
+    def is_select(self) -> bool: ...
+    @property
+    def is_terminator(self) -> bool: ...
+    @property
+    def is_trap(self) -> bool: ...
+    @property
+    def is_unconditional_branch(self) -> bool: ...
+    @property
+    def is_variadic(self) -> bool: ...
+    @property
+    def may_load(self) -> bool: ...
+    @property
+    def may_raise_fp_exception(self) -> bool: ...
+    @property
+    def may_store(self) -> bool: ...
+    @property
+    def variadic_ops_are_defs(self) -> bool: ...
+
+class MipsExprKind:
+    """
+    Members:
+
+      None_
+
+      CALL_HI16
+
+      CALL_LO16
+
+      DTPREL
+
+      DTPREL_HI
+
+      DTPREL_LO
+
+      GOT
+
+      GOTTPREL
+
+      GOT_CALL
+
+      GOT_DISP
+
+      GOT_HI16
+
+      GOT_LO16
+
+      GOT_OFST
+
+      GOT_PAGE
+
+      GPREL
+
+      HI
+
+      HIGHER
+
+      HIGHEST
+
+      LO
+
+      NEG
+
+      PCREL_HI16
+
+      PCREL_LO16
+
+      TLSGD
+
+      TLSLDM
+
+      TPREL_HI
+
+      TPREL_LO
+
+      Special
+    """
+
+    CALL_HI16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.CALL_HI16: 1>
+    CALL_LO16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.CALL_LO16: 2>
+    DTPREL: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.DTPREL: 3>
+    DTPREL_HI: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.DTPREL_HI: 4>
+    DTPREL_LO: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.DTPREL_LO: 5>
+    GOT: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.GOT: 6>
+    GOTTPREL: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOTTPREL: 7>
+    GOT_CALL: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_CALL: 8>
+    GOT_DISP: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_DISP: 9>
+    GOT_HI16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_HI16: 10>
+    GOT_LO16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_LO16: 11>
+    GOT_OFST: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_OFST: 12>
+    GOT_PAGE: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.GOT_PAGE: 13>
+    GPREL: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.GPREL: 14>
+    HI: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.HI: 15>
+    HIGHER: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.HIGHER: 16>
+    HIGHEST: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.HIGHEST: 17>
+    LO: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.LO: 18>
+    NEG: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.NEG: 19>
+    None_: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.None_: 0>
+    PCREL_HI16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.PCREL_HI16: 20>
+    PCREL_LO16: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.PCREL_LO16: 21>
+    Special: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.Special: 26>
+    TLSGD: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.TLSGD: 22>
+    TLSLDM: typing.ClassVar[MipsExprKind]  # value = <MipsExprKind.TLSLDM: 23>
+    TPREL_HI: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.TPREL_HI: 24>
+    TPREL_LO: typing.ClassVar[
+        MipsExprKind
+    ]  # value = <MipsExprKind.TPREL_LO: 25>
+    __members__: typing.ClassVar[
+        dict[str, MipsExprKind]
+    ]  # value = {'None_': <MipsExprKind.None_: 0>, 'CALL_HI16': <MipsExprKind.CALL_HI16: 1>, 'CALL_LO16': <MipsExprKind.CALL_LO16: 2>, 'DTPREL': <MipsExprKind.DTPREL: 3>, 'DTPREL_HI': <MipsExprKind.DTPREL_HI: 4>, 'DTPREL_LO': <MipsExprKind.DTPREL_LO: 5>, 'GOT': <MipsExprKind.GOT: 6>, 'GOTTPREL': <MipsExprKind.GOTTPREL: 7>, 'GOT_CALL': <MipsExprKind.GOT_CALL: 8>, 'GOT_DISP': <MipsExprKind.GOT_DISP: 9>, 'GOT_HI16': <MipsExprKind.GOT_HI16: 10>, 'GOT_LO16': <MipsExprKind.GOT_LO16: 11>, 'GOT_OFST': <MipsExprKind.GOT_OFST: 12>, 'GOT_PAGE': <MipsExprKind.GOT_PAGE: 13>, 'GPREL': <MipsExprKind.GPREL: 14>, 'HI': <MipsExprKind.HI: 15>, 'HIGHER': <MipsExprKind.HIGHER: 16>, 'HIGHEST': <MipsExprKind.HIGHEST: 17>, 'LO': <MipsExprKind.LO: 18>, 'NEG': <MipsExprKind.NEG: 19>, 'PCREL_HI16': <MipsExprKind.PCREL_HI16: 20>, 'PCREL_LO16': <MipsExprKind.PCREL_LO16: 21>, 'TLSGD': <MipsExprKind.TLSGD: 22>, 'TLSLDM': <MipsExprKind.TLSLDM: 23>, 'TPREL_HI': <MipsExprKind.TPREL_HI: 24>, 'TPREL_LO': <MipsExprKind.TPREL_LO: 25>, 'Special': <MipsExprKind.Special: 26>}
+    def __eq__(self, other: typing.Any) -> bool: ...
+    def __getstate__(self) -> int: ...
+    def __hash__(self) -> int: ...
+    def __index__(self) -> int: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
+    def __int__(self) -> int: ...
+    def __ne__(self, other: typing.Any) -> bool: ...
+    def __repr__(self) -> str: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
+    def __str__(self) -> str: ...
+    @property
+    def name(self) -> str: ...
+    @property
+    def value(self) -> int: ...
+
+class Register:
+    @property
+    def id(self) -> int: ...
+    @property
+    def is_physical_register(self) -> bool: ...
+    @property
+    def is_stack_slot(self) -> bool: ...
+    @property
+    def name(self) -> str: ...
+
+class Section:
+    @property
+    def name(self) -> str: ...
+
+class SectionCOFF(Section):
+    @property
+    def characteristics(self) -> int: ...
+
+class SectionELF(Section):
+    @property
+    def flags(self) -> int: ...
+    @property
+    def type(self) -> int: ...
+
+class SectionMachO(Section):
+    @property
+    def segment_name(self) -> str: ...
+
+class SourceLocation:
+    def __iter__(self) -> collections.abc.Iterator: ...
+    def __str__(self) -> str: ...
+    @property
+    def lineno(self) -> int: ...
+    @property
+    def offset(self) -> int: ...
+
+class Symbol:
+    @property
+    def is_temporary(self) -> bool: ...
+    @property
+    def name(self) -> str: ...
+
+class SymbolAttr:
     """
     Members:
 
@@ -681,54 +612,86 @@ class SymbolAttr():
 
       WeakDefAutoPrivate
     """
-    def __eq__(self, other: object) -> bool: ...
+
+    AltEntry: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.AltEntry: 19>
+    Cold: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Cold: 1>
+    ELF_TypeCommon: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeCommon: 6>
+    ELF_TypeFunction: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeFunction: 2>
+    ELF_TypeGnuUniqueObject: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeGnuUniqueObject: 8>
+    ELF_TypeIndFunction: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeIndFunction: 3>
+    ELF_TypeNoType: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeNoType: 7>
+    ELF_TypeObject: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeObject: 4>
+    ELF_TypeTLS: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.ELF_TypeTLS: 5>
+    Global: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Global: 9>
+    Hidden: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Hidden: 12>
+    IndirectSymbol: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.IndirectSymbol: 13>
+    Internal: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Internal: 14>
+    LGlobal: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.LGlobal: 10>
+    LazyReference: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.LazyReference: 15>
+    Local: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Local: 16>
+    NoDeadStrip: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.NoDeadStrip: 17>
+    PrivateExtern: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.PrivateExtern: 20>
+    Protected: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.Protected: 21>
+    Reference: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.Reference: 22>
+    SymbolResolver: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.SymbolResolver: 18>
+    Weak: typing.ClassVar[SymbolAttr]  # value = <SymbolAttr.Weak: 23>
+    WeakDefAutoPrivate: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.WeakDefAutoPrivate: 26>
+    WeakDefinition: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.WeakDefinition: 24>
+    WeakReference: typing.ClassVar[
+        SymbolAttr
+    ]  # value = <SymbolAttr.WeakReference: 25>
+    __members__: typing.ClassVar[
+        dict[str, SymbolAttr]
+    ]  # value = {'Cold': <SymbolAttr.Cold: 1>, 'ELF_TypeFunction': <SymbolAttr.ELF_TypeFunction: 2>, 'ELF_TypeIndFunction': <SymbolAttr.ELF_TypeIndFunction: 3>, 'ELF_TypeObject': <SymbolAttr.ELF_TypeObject: 4>, 'ELF_TypeTLS': <SymbolAttr.ELF_TypeTLS: 5>, 'ELF_TypeCommon': <SymbolAttr.ELF_TypeCommon: 6>, 'ELF_TypeNoType': <SymbolAttr.ELF_TypeNoType: 7>, 'ELF_TypeGnuUniqueObject': <SymbolAttr.ELF_TypeGnuUniqueObject: 8>, 'Global': <SymbolAttr.Global: 9>, 'LGlobal': <SymbolAttr.LGlobal: 10>, 'Hidden': <SymbolAttr.Hidden: 12>, 'IndirectSymbol': <SymbolAttr.IndirectSymbol: 13>, 'Internal': <SymbolAttr.Internal: 14>, 'LazyReference': <SymbolAttr.LazyReference: 15>, 'Local': <SymbolAttr.Local: 16>, 'NoDeadStrip': <SymbolAttr.NoDeadStrip: 17>, 'SymbolResolver': <SymbolAttr.SymbolResolver: 18>, 'AltEntry': <SymbolAttr.AltEntry: 19>, 'PrivateExtern': <SymbolAttr.PrivateExtern: 20>, 'Protected': <SymbolAttr.Protected: 21>, 'Reference': <SymbolAttr.Reference: 22>, 'Weak': <SymbolAttr.Weak: 23>, 'WeakDefinition': <SymbolAttr.WeakDefinition: 24>, 'WeakReference': <SymbolAttr.WeakReference: 25>, 'WeakDefAutoPrivate': <SymbolAttr.WeakDefAutoPrivate: 26>}
+    def __eq__(self, other: typing.Any) -> bool: ...
     def __getstate__(self) -> int: ...
     def __hash__(self) -> int: ...
     def __index__(self) -> int: ...
-    def __init__(self, value: int) -> None: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
     def __int__(self) -> int: ...
-    def __ne__(self, other: object) -> bool: ...
+    def __ne__(self, other: typing.Any) -> bool: ...
     def __repr__(self) -> str: ...
-    def __setstate__(self, state: int) -> None: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
+    def __str__(self) -> str: ...
     @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
+    def name(self) -> str: ...
     @property
-    def value(self) -> int:
-        """
-        :type: int
-        """
-    AltEntry: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.AltEntry: 19>
-    Cold: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Cold: 1>
-    ELF_TypeCommon: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeCommon: 6>
-    ELF_TypeFunction: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeFunction: 2>
-    ELF_TypeGnuUniqueObject: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeGnuUniqueObject: 8>
-    ELF_TypeIndFunction: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeIndFunction: 3>
-    ELF_TypeNoType: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeNoType: 7>
-    ELF_TypeObject: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeObject: 4>
-    ELF_TypeTLS: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.ELF_TypeTLS: 5>
-    Global: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Global: 9>
-    Hidden: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Hidden: 12>
-    IndirectSymbol: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.IndirectSymbol: 13>
-    Internal: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Internal: 14>
-    LGlobal: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.LGlobal: 10>
-    LazyReference: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.LazyReference: 15>
-    Local: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Local: 16>
-    NoDeadStrip: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.NoDeadStrip: 17>
-    PrivateExtern: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.PrivateExtern: 20>
-    Protected: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Protected: 21>
-    Reference: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Reference: 22>
-    SymbolResolver: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.SymbolResolver: 18>
-    Weak: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.Weak: 23>
-    WeakDefAutoPrivate: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.WeakDefAutoPrivate: 26>
-    WeakDefinition: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.WeakDefinition: 24>
-    WeakReference: mcasm._core.mc.SymbolAttr # value = <SymbolAttr.WeakReference: 25>
-    __members__: dict # value = {'Cold': <SymbolAttr.Cold: 1>, 'ELF_TypeFunction': <SymbolAttr.ELF_TypeFunction: 2>, 'ELF_TypeIndFunction': <SymbolAttr.ELF_TypeIndFunction: 3>, 'ELF_TypeObject': <SymbolAttr.ELF_TypeObject: 4>, 'ELF_TypeTLS': <SymbolAttr.ELF_TypeTLS: 5>, 'ELF_TypeCommon': <SymbolAttr.ELF_TypeCommon: 6>, 'ELF_TypeNoType': <SymbolAttr.ELF_TypeNoType: 7>, 'ELF_TypeGnuUniqueObject': <SymbolAttr.ELF_TypeGnuUniqueObject: 8>, 'Global': <SymbolAttr.Global: 9>, 'LGlobal': <SymbolAttr.LGlobal: 10>, 'Hidden': <SymbolAttr.Hidden: 12>, 'IndirectSymbol': <SymbolAttr.IndirectSymbol: 13>, 'Internal': <SymbolAttr.Internal: 14>, 'LazyReference': <SymbolAttr.LazyReference: 15>, 'Local': <SymbolAttr.Local: 16>, 'NoDeadStrip': <SymbolAttr.NoDeadStrip: 17>, 'SymbolResolver': <SymbolAttr.SymbolResolver: 18>, 'AltEntry': <SymbolAttr.AltEntry: 19>, 'PrivateExtern': <SymbolAttr.PrivateExtern: 20>, 'Protected': <SymbolAttr.Protected: 21>, 'Reference': <SymbolAttr.Reference: 22>, 'Weak': <SymbolAttr.Weak: 23>, 'WeakDefinition': <SymbolAttr.WeakDefinition: 24>, 'WeakReference': <SymbolAttr.WeakReference: 25>, 'WeakDefAutoPrivate': <SymbolAttr.WeakDefAutoPrivate: 26>}
-    pass
+    def value(self) -> int: ...
+
 class SymbolRefExpr(Expr):
-    class VariantKind():
+    class VariantKind:
         """
         Members:
 
@@ -1034,206 +997,499 @@ class SymbolRefExpr(Expr):
 
           DTPREL
         """
-        def __eq__(self, other: object) -> bool: ...
+
+        AMDGPU_ABS32_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_ABS32_HI: 136>
+        AMDGPU_ABS32_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_ABS32_LO: 135>
+        AMDGPU_GOTPCREL32_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_GOTPCREL32_HI: 131>
+        AMDGPU_GOTPCREL32_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_GOTPCREL32_LO: 130>
+        AMDGPU_REL32_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_REL32_HI: 133>
+        AMDGPU_REL32_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_REL32_LO: 132>
+        AMDGPU_REL64: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AMDGPU_REL64: 134>
+        ARM_GOT_PREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_GOT_PREL: 33>
+        ARM_NONE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_NONE: 32>
+        ARM_PREL31: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_PREL31: 36>
+        ARM_SBREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_SBREL: 37>
+        ARM_TARGET1: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_TARGET1: 34>
+        ARM_TARGET2: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_TARGET2: 35>
+        ARM_TLSDESCSEQ: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_TLSDESCSEQ: 39>
+        ARM_TLSLDO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.ARM_TLSLDO: 38>
+        AVR_DIFF16: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_DIFF16: 45>
+        AVR_DIFF32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_DIFF32: 46>
+        AVR_DIFF8: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_DIFF8: 44>
+        AVR_HI8: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_HI8: 42>
+        AVR_HLO8: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_HLO8: 43>
+        AVR_LO8: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_LO8: 41>
+        AVR_NONE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_NONE: 40>
+        AVR_PM: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.AVR_PM: 47>
+        COFF_IMGREL32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.COFF_IMGREL32: 115>
+        DTPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.DTPOFF: 17>
+        DTPREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.DTPREL: 152>
+        GOT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOT: 2>
+        GOTNTPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTNTPOFF: 11>
+        GOTOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTOFF: 3>
+        GOTPAGE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTPAGE: 25>
+        GOTPAGEOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTPAGEOFF: 26>
+        GOTPCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTPCREL: 6>
+        GOTREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTREL: 4>
+        GOTTPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.GOTTPOFF: 8>
+        Hexagon_GD_GOT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_GD_GOT: 119>
+        Hexagon_GD_PLT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_GD_PLT: 121>
+        Hexagon_GPREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_GPREL: 118>
+        Hexagon_HI16: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_HI16: 117>
+        Hexagon_IE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_IE: 123>
+        Hexagon_IE_GOT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_IE_GOT: 124>
+        Hexagon_LD_GOT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_LD_GOT: 120>
+        Hexagon_LD_PLT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_LD_PLT: 122>
+        Hexagon_LO16: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Hexagon_LO16: 116>
+        INDNTPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.INDNTPOFF: 9>
+        Invalid: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.Invalid: 1>
+        NTPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.NTPOFF: 10>
+        None_: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.None_: 0>
+        PAGE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PAGE: 23>
+        PAGEOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PAGEOFF: 24>
+        PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PCREL: 5>
+        PLT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PLT: 12>
+        PPC_AIX_TLSGD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_AIX_TLSGD: 100>
+        PPC_AIX_TLSGDM: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_AIX_TLSGDM: 101>
+        PPC_DTPMOD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPMOD: 67>
+        PPC_DTPREL_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HA: 79>
+        PPC_DTPREL_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HI: 78>
+        PPC_DTPREL_HIGH: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGH: 80>
+        PPC_DTPREL_HIGHA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGHA: 81>
+        PPC_DTPREL_HIGHER: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGHER: 82>
+        PPC_DTPREL_HIGHERA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGHERA: 83>
+        PPC_DTPREL_HIGHEST: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGHEST: 84>
+        PPC_DTPREL_HIGHESTA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_HIGHESTA: 85>
+        PPC_DTPREL_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_DTPREL_LO: 77>
+        PPC_GOT_DTPREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_DTPREL: 90>
+        PPC_GOT_DTPREL_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_DTPREL_HA: 93>
+        PPC_GOT_DTPREL_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_DTPREL_HI: 92>
+        PPC_GOT_DTPREL_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_DTPREL_LO: 91>
+        PPC_GOT_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_HA: 59>
+        PPC_GOT_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_HI: 58>
+        PPC_GOT_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_LO: 57>
+        PPC_GOT_PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_PCREL: 106>
+        PPC_GOT_TLSGD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSGD: 95>
+        PPC_GOT_TLSGD_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSGD_HA: 98>
+        PPC_GOT_TLSGD_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSGD_HI: 97>
+        PPC_GOT_TLSGD_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSGD_LO: 96>
+        PPC_GOT_TLSGD_PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSGD_PCREL: 107>
+        PPC_GOT_TLSLD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSLD: 102>
+        PPC_GOT_TLSLD_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSLD_HA: 105>
+        PPC_GOT_TLSLD_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSLD_HI: 104>
+        PPC_GOT_TLSLD_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSLD_LO: 103>
+        PPC_GOT_TLSLD_PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TLSLD_PCREL: 108>
+        PPC_GOT_TPREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TPREL: 86>
+        PPC_GOT_TPREL_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TPREL_HA: 89>
+        PPC_GOT_TPREL_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TPREL_HI: 88>
+        PPC_GOT_TPREL_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TPREL_LO: 87>
+        PPC_GOT_TPREL_PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_GOT_TPREL_PCREL: 109>
+        PPC_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HA: 50>
+        PPC_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HI: 49>
+        PPC_HIGH: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGH: 51>
+        PPC_HIGHA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGHA: 52>
+        PPC_HIGHER: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGHER: 53>
+        PPC_HIGHERA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGHERA: 54>
+        PPC_HIGHEST: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGHEST: 55>
+        PPC_HIGHESTA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_HIGHESTA: 56>
+        PPC_L: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_L: 66>
+        PPC_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_LO: 48>
+        PPC_LOCAL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_LOCAL: 112>
+        PPC_NOTOC: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_NOTOC: 113>
+        PPC_PCREL_OPT: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_PCREL_OPT: 114>
+        PPC_TLS: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TLS: 94>
+        PPC_TLSGD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TLSGD: 99>
+        PPC_TLSLD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TLSLD: 111>
+        PPC_TLS_PCREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TLS_PCREL: 110>
+        PPC_TOC: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TOC: 61>
+        PPC_TOCBASE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TOCBASE: 60>
+        PPC_TOC_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TOC_HA: 64>
+        PPC_TOC_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TOC_HI: 63>
+        PPC_TOC_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TOC_LO: 62>
+        PPC_TPREL_HA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HA: 70>
+        PPC_TPREL_HI: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HI: 69>
+        PPC_TPREL_HIGH: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGH: 71>
+        PPC_TPREL_HIGHA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGHA: 72>
+        PPC_TPREL_HIGHER: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGHER: 73>
+        PPC_TPREL_HIGHERA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGHERA: 74>
+        PPC_TPREL_HIGHEST: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGHEST: 75>
+        PPC_TPREL_HIGHESTA: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_HIGHESTA: 76>
+        PPC_TPREL_LO: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_TPREL_LO: 68>
+        PPC_U: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.PPC_U: 65>
+        SECREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.SECREL: 27>
+        SIZE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.SIZE: 28>
+        TLSCALL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLSCALL: 18>
+        TLSDESC: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLSDESC: 19>
+        TLSGD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLSGD: 13>
+        TLSLD: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLSLD: 14>
+        TLSLDM: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLSLDM: 15>
+        TLVP: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLVP: 20>
+        TLVPPAGE: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLVPPAGE: 21>
+        TLVPPAGEOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TLVPPAGEOFF: 22>
+        TPOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TPOFF: 16>
+        TPREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.TPREL: 151>
+        VE_GOTOFF_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_GOTOFF_HI32: 143>
+        VE_GOTOFF_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_GOTOFF_LO32: 144>
+        VE_GOT_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_GOT_HI32: 141>
+        VE_GOT_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_GOT_LO32: 142>
+        VE_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_HI32: 137>
+        VE_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_LO32: 138>
+        VE_PC_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_PC_HI32: 139>
+        VE_PC_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_PC_LO32: 140>
+        VE_PLT_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_PLT_HI32: 145>
+        VE_PLT_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_PLT_LO32: 146>
+        VE_TLS_GD_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_TLS_GD_HI32: 147>
+        VE_TLS_GD_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_TLS_GD_LO32: 148>
+        VE_TPOFF_HI32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_TPOFF_HI32: 149>
+        VE_TPOFF_LO32: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.VE_TPOFF_LO32: 150>
+        WASM_MBREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.WASM_MBREL: 127>
+        WASM_TBREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.WASM_TBREL: 128>
+        WASM_TLSREL: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.WASM_TLSREL: 126>
+        WASM_TYPEINDEX: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.WASM_TYPEINDEX: 125>
+        WEAKREF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.WEAKREF: 29>
+        X86_ABS8: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.X86_ABS8: 30>
+        X86_PLTOFF: typing.ClassVar[
+            SymbolRefExpr.VariantKind
+        ]  # value = <VariantKind.X86_PLTOFF: 31>
+        __members__: typing.ClassVar[
+            dict[str, SymbolRefExpr.VariantKind]
+        ]  # value = {'None_': <VariantKind.None_: 0>, 'Invalid': <VariantKind.Invalid: 1>, 'GOT': <VariantKind.GOT: 2>, 'GOTOFF': <VariantKind.GOTOFF: 3>, 'GOTREL': <VariantKind.GOTREL: 4>, 'PCREL': <VariantKind.PCREL: 5>, 'GOTPCREL': <VariantKind.GOTPCREL: 6>, 'GOTTPOFF': <VariantKind.GOTTPOFF: 8>, 'INDNTPOFF': <VariantKind.INDNTPOFF: 9>, 'NTPOFF': <VariantKind.NTPOFF: 10>, 'GOTNTPOFF': <VariantKind.GOTNTPOFF: 11>, 'PLT': <VariantKind.PLT: 12>, 'TLSGD': <VariantKind.TLSGD: 13>, 'TLSLD': <VariantKind.TLSLD: 14>, 'TLSLDM': <VariantKind.TLSLDM: 15>, 'TPOFF': <VariantKind.TPOFF: 16>, 'DTPOFF': <VariantKind.DTPOFF: 17>, 'TLSCALL': <VariantKind.TLSCALL: 18>, 'TLSDESC': <VariantKind.TLSDESC: 19>, 'TLVP': <VariantKind.TLVP: 20>, 'TLVPPAGE': <VariantKind.TLVPPAGE: 21>, 'TLVPPAGEOFF': <VariantKind.TLVPPAGEOFF: 22>, 'PAGE': <VariantKind.PAGE: 23>, 'PAGEOFF': <VariantKind.PAGEOFF: 24>, 'GOTPAGE': <VariantKind.GOTPAGE: 25>, 'GOTPAGEOFF': <VariantKind.GOTPAGEOFF: 26>, 'SECREL': <VariantKind.SECREL: 27>, 'SIZE': <VariantKind.SIZE: 28>, 'WEAKREF': <VariantKind.WEAKREF: 29>, 'X86_ABS8': <VariantKind.X86_ABS8: 30>, 'X86_PLTOFF': <VariantKind.X86_PLTOFF: 31>, 'ARM_NONE': <VariantKind.ARM_NONE: 32>, 'ARM_GOT_PREL': <VariantKind.ARM_GOT_PREL: 33>, 'ARM_TARGET1': <VariantKind.ARM_TARGET1: 34>, 'ARM_TARGET2': <VariantKind.ARM_TARGET2: 35>, 'ARM_PREL31': <VariantKind.ARM_PREL31: 36>, 'ARM_SBREL': <VariantKind.ARM_SBREL: 37>, 'ARM_TLSLDO': <VariantKind.ARM_TLSLDO: 38>, 'ARM_TLSDESCSEQ': <VariantKind.ARM_TLSDESCSEQ: 39>, 'AVR_NONE': <VariantKind.AVR_NONE: 40>, 'AVR_LO8': <VariantKind.AVR_LO8: 41>, 'AVR_HI8': <VariantKind.AVR_HI8: 42>, 'AVR_HLO8': <VariantKind.AVR_HLO8: 43>, 'AVR_DIFF8': <VariantKind.AVR_DIFF8: 44>, 'AVR_DIFF16': <VariantKind.AVR_DIFF16: 45>, 'AVR_DIFF32': <VariantKind.AVR_DIFF32: 46>, 'AVR_PM': <VariantKind.AVR_PM: 47>, 'PPC_LO': <VariantKind.PPC_LO: 48>, 'PPC_HI': <VariantKind.PPC_HI: 49>, 'PPC_HA': <VariantKind.PPC_HA: 50>, 'PPC_HIGH': <VariantKind.PPC_HIGH: 51>, 'PPC_HIGHA': <VariantKind.PPC_HIGHA: 52>, 'PPC_HIGHER': <VariantKind.PPC_HIGHER: 53>, 'PPC_HIGHERA': <VariantKind.PPC_HIGHERA: 54>, 'PPC_HIGHEST': <VariantKind.PPC_HIGHEST: 55>, 'PPC_HIGHESTA': <VariantKind.PPC_HIGHESTA: 56>, 'PPC_GOT_LO': <VariantKind.PPC_GOT_LO: 57>, 'PPC_GOT_HI': <VariantKind.PPC_GOT_HI: 58>, 'PPC_GOT_HA': <VariantKind.PPC_GOT_HA: 59>, 'PPC_TOCBASE': <VariantKind.PPC_TOCBASE: 60>, 'PPC_TOC': <VariantKind.PPC_TOC: 61>, 'PPC_TOC_LO': <VariantKind.PPC_TOC_LO: 62>, 'PPC_TOC_HI': <VariantKind.PPC_TOC_HI: 63>, 'PPC_TOC_HA': <VariantKind.PPC_TOC_HA: 64>, 'PPC_U': <VariantKind.PPC_U: 65>, 'PPC_L': <VariantKind.PPC_L: 66>, 'PPC_DTPMOD': <VariantKind.PPC_DTPMOD: 67>, 'PPC_TPREL_LO': <VariantKind.PPC_TPREL_LO: 68>, 'PPC_TPREL_HI': <VariantKind.PPC_TPREL_HI: 69>, 'PPC_TPREL_HA': <VariantKind.PPC_TPREL_HA: 70>, 'PPC_TPREL_HIGH': <VariantKind.PPC_TPREL_HIGH: 71>, 'PPC_TPREL_HIGHA': <VariantKind.PPC_TPREL_HIGHA: 72>, 'PPC_TPREL_HIGHER': <VariantKind.PPC_TPREL_HIGHER: 73>, 'PPC_TPREL_HIGHERA': <VariantKind.PPC_TPREL_HIGHERA: 74>, 'PPC_TPREL_HIGHEST': <VariantKind.PPC_TPREL_HIGHEST: 75>, 'PPC_TPREL_HIGHESTA': <VariantKind.PPC_TPREL_HIGHESTA: 76>, 'PPC_DTPREL_LO': <VariantKind.PPC_DTPREL_LO: 77>, 'PPC_DTPREL_HI': <VariantKind.PPC_DTPREL_HI: 78>, 'PPC_DTPREL_HA': <VariantKind.PPC_DTPREL_HA: 79>, 'PPC_DTPREL_HIGH': <VariantKind.PPC_DTPREL_HIGH: 80>, 'PPC_DTPREL_HIGHA': <VariantKind.PPC_DTPREL_HIGHA: 81>, 'PPC_DTPREL_HIGHER': <VariantKind.PPC_DTPREL_HIGHER: 82>, 'PPC_DTPREL_HIGHERA': <VariantKind.PPC_DTPREL_HIGHERA: 83>, 'PPC_DTPREL_HIGHEST': <VariantKind.PPC_DTPREL_HIGHEST: 84>, 'PPC_DTPREL_HIGHESTA': <VariantKind.PPC_DTPREL_HIGHESTA: 85>, 'PPC_GOT_TPREL': <VariantKind.PPC_GOT_TPREL: 86>, 'PPC_GOT_TPREL_LO': <VariantKind.PPC_GOT_TPREL_LO: 87>, 'PPC_GOT_TPREL_HI': <VariantKind.PPC_GOT_TPREL_HI: 88>, 'PPC_GOT_TPREL_HA': <VariantKind.PPC_GOT_TPREL_HA: 89>, 'PPC_GOT_DTPREL': <VariantKind.PPC_GOT_DTPREL: 90>, 'PPC_GOT_DTPREL_LO': <VariantKind.PPC_GOT_DTPREL_LO: 91>, 'PPC_GOT_DTPREL_HI': <VariantKind.PPC_GOT_DTPREL_HI: 92>, 'PPC_GOT_DTPREL_HA': <VariantKind.PPC_GOT_DTPREL_HA: 93>, 'PPC_TLS': <VariantKind.PPC_TLS: 94>, 'PPC_GOT_TLSGD': <VariantKind.PPC_GOT_TLSGD: 95>, 'PPC_GOT_TLSGD_LO': <VariantKind.PPC_GOT_TLSGD_LO: 96>, 'PPC_GOT_TLSGD_HI': <VariantKind.PPC_GOT_TLSGD_HI: 97>, 'PPC_GOT_TLSGD_HA': <VariantKind.PPC_GOT_TLSGD_HA: 98>, 'PPC_TLSGD': <VariantKind.PPC_TLSGD: 99>, 'PPC_AIX_TLSGD': <VariantKind.PPC_AIX_TLSGD: 100>, 'PPC_AIX_TLSGDM': <VariantKind.PPC_AIX_TLSGDM: 101>, 'PPC_GOT_TLSLD': <VariantKind.PPC_GOT_TLSLD: 102>, 'PPC_GOT_TLSLD_LO': <VariantKind.PPC_GOT_TLSLD_LO: 103>, 'PPC_GOT_TLSLD_HI': <VariantKind.PPC_GOT_TLSLD_HI: 104>, 'PPC_GOT_TLSLD_HA': <VariantKind.PPC_GOT_TLSLD_HA: 105>, 'PPC_GOT_PCREL': <VariantKind.PPC_GOT_PCREL: 106>, 'PPC_GOT_TLSGD_PCREL': <VariantKind.PPC_GOT_TLSGD_PCREL: 107>, 'PPC_GOT_TLSLD_PCREL': <VariantKind.PPC_GOT_TLSLD_PCREL: 108>, 'PPC_GOT_TPREL_PCREL': <VariantKind.PPC_GOT_TPREL_PCREL: 109>, 'PPC_TLS_PCREL': <VariantKind.PPC_TLS_PCREL: 110>, 'PPC_TLSLD': <VariantKind.PPC_TLSLD: 111>, 'PPC_LOCAL': <VariantKind.PPC_LOCAL: 112>, 'PPC_NOTOC': <VariantKind.PPC_NOTOC: 113>, 'PPC_PCREL_OPT': <VariantKind.PPC_PCREL_OPT: 114>, 'COFF_IMGREL32': <VariantKind.COFF_IMGREL32: 115>, 'Hexagon_LO16': <VariantKind.Hexagon_LO16: 116>, 'Hexagon_HI16': <VariantKind.Hexagon_HI16: 117>, 'Hexagon_GPREL': <VariantKind.Hexagon_GPREL: 118>, 'Hexagon_GD_GOT': <VariantKind.Hexagon_GD_GOT: 119>, 'Hexagon_LD_GOT': <VariantKind.Hexagon_LD_GOT: 120>, 'Hexagon_GD_PLT': <VariantKind.Hexagon_GD_PLT: 121>, 'Hexagon_LD_PLT': <VariantKind.Hexagon_LD_PLT: 122>, 'Hexagon_IE': <VariantKind.Hexagon_IE: 123>, 'Hexagon_IE_GOT': <VariantKind.Hexagon_IE_GOT: 124>, 'WASM_TYPEINDEX': <VariantKind.WASM_TYPEINDEX: 125>, 'WASM_TLSREL': <VariantKind.WASM_TLSREL: 126>, 'WASM_MBREL': <VariantKind.WASM_MBREL: 127>, 'WASM_TBREL': <VariantKind.WASM_TBREL: 128>, 'AMDGPU_GOTPCREL32_LO': <VariantKind.AMDGPU_GOTPCREL32_LO: 130>, 'AMDGPU_GOTPCREL32_HI': <VariantKind.AMDGPU_GOTPCREL32_HI: 131>, 'AMDGPU_REL32_LO': <VariantKind.AMDGPU_REL32_LO: 132>, 'AMDGPU_REL32_HI': <VariantKind.AMDGPU_REL32_HI: 133>, 'AMDGPU_REL64': <VariantKind.AMDGPU_REL64: 134>, 'AMDGPU_ABS32_LO': <VariantKind.AMDGPU_ABS32_LO: 135>, 'AMDGPU_ABS32_HI': <VariantKind.AMDGPU_ABS32_HI: 136>, 'VE_HI32': <VariantKind.VE_HI32: 137>, 'VE_LO32': <VariantKind.VE_LO32: 138>, 'VE_PC_HI32': <VariantKind.VE_PC_HI32: 139>, 'VE_PC_LO32': <VariantKind.VE_PC_LO32: 140>, 'VE_GOT_HI32': <VariantKind.VE_GOT_HI32: 141>, 'VE_GOT_LO32': <VariantKind.VE_GOT_LO32: 142>, 'VE_GOTOFF_HI32': <VariantKind.VE_GOTOFF_HI32: 143>, 'VE_GOTOFF_LO32': <VariantKind.VE_GOTOFF_LO32: 144>, 'VE_PLT_HI32': <VariantKind.VE_PLT_HI32: 145>, 'VE_PLT_LO32': <VariantKind.VE_PLT_LO32: 146>, 'VE_TLS_GD_HI32': <VariantKind.VE_TLS_GD_HI32: 147>, 'VE_TLS_GD_LO32': <VariantKind.VE_TLS_GD_LO32: 148>, 'VE_TPOFF_HI32': <VariantKind.VE_TPOFF_HI32: 149>, 'VE_TPOFF_LO32': <VariantKind.VE_TPOFF_LO32: 150>, 'TPREL': <VariantKind.TPREL: 151>, 'DTPREL': <VariantKind.DTPREL: 152>}
+        def __eq__(self, other: typing.Any) -> bool: ...
         def __getstate__(self) -> int: ...
         def __hash__(self) -> int: ...
         def __index__(self) -> int: ...
-        def __init__(self, value: int) -> None: ...
+        def __init__(self, value: typing.SupportsInt) -> None: ...
         def __int__(self) -> int: ...
-        def __ne__(self, other: object) -> bool: ...
+        def __ne__(self, other: typing.Any) -> bool: ...
         def __repr__(self) -> str: ...
-        def __setstate__(self, state: int) -> None: ...
+        def __setstate__(self, state: typing.SupportsInt) -> None: ...
+        def __str__(self) -> str: ...
         @property
-        def name(self) -> str:
-            """
-            :type: str
-            """
+        def name(self) -> str: ...
         @property
-        def value(self) -> int:
-            """
-            :type: int
-            """
-        AMDGPU_ABS32_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_ABS32_HI: 134>
-        AMDGPU_ABS32_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_ABS32_LO: 133>
-        AMDGPU_GOTPCREL32_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_GOTPCREL32_HI: 129>
-        AMDGPU_GOTPCREL32_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_GOTPCREL32_LO: 128>
-        AMDGPU_REL32_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_REL32_HI: 131>
-        AMDGPU_REL32_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_REL32_LO: 130>
-        AMDGPU_REL64: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AMDGPU_REL64: 132>
-        ARM_GOT_PREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_GOT_PREL: 32>
-        ARM_NONE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_NONE: 31>
-        ARM_PREL31: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_PREL31: 35>
-        ARM_SBREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_SBREL: 36>
-        ARM_TARGET1: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_TARGET1: 33>
-        ARM_TARGET2: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_TARGET2: 34>
-        ARM_TLSDESCSEQ: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_TLSDESCSEQ: 38>
-        ARM_TLSLDO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.ARM_TLSLDO: 37>
-        AVR_DIFF16: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_DIFF16: 44>
-        AVR_DIFF32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_DIFF32: 45>
-        AVR_DIFF8: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_DIFF8: 43>
-        AVR_HI8: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_HI8: 41>
-        AVR_HLO8: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_HLO8: 42>
-        AVR_LO8: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_LO8: 40>
-        AVR_NONE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_NONE: 39>
-        AVR_PM: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.AVR_PM: 46>
-        COFF_IMGREL32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.COFF_IMGREL32: 114>
-        DTPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.DTPOFF: 16>
-        DTPREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.DTPREL: 150>
-        GOT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOT: 2>
-        GOTNTPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTNTPOFF: 10>
-        GOTOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTOFF: 3>
-        GOTPAGE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTPAGE: 24>
-        GOTPAGEOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTPAGEOFF: 25>
-        GOTPCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTPCREL: 6>
-        GOTREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTREL: 4>
-        GOTTPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.GOTTPOFF: 7>
-        Hexagon_GD_GOT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_GD_GOT: 118>
-        Hexagon_GD_PLT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_GD_PLT: 120>
-        Hexagon_GPREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_GPREL: 117>
-        Hexagon_HI16: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_HI16: 116>
-        Hexagon_IE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_IE: 122>
-        Hexagon_IE_GOT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_IE_GOT: 123>
-        Hexagon_LD_GOT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_LD_GOT: 119>
-        Hexagon_LD_PLT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_LD_PLT: 121>
-        Hexagon_LO16: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Hexagon_LO16: 115>
-        INDNTPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.INDNTPOFF: 8>
-        Invalid: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.Invalid: 1>
-        NTPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.NTPOFF: 9>
-        None_: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.None_: 0>
-        PAGE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PAGE: 22>
-        PAGEOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PAGEOFF: 23>
-        PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PCREL: 5>
-        PLT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PLT: 11>
-        PPC_AIX_TLSGD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_AIX_TLSGD: 99>
-        PPC_AIX_TLSGDM: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_AIX_TLSGDM: 100>
-        PPC_DTPMOD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPMOD: 66>
-        PPC_DTPREL_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HA: 78>
-        PPC_DTPREL_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HI: 77>
-        PPC_DTPREL_HIGH: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGH: 79>
-        PPC_DTPREL_HIGHA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGHA: 80>
-        PPC_DTPREL_HIGHER: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGHER: 81>
-        PPC_DTPREL_HIGHERA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGHERA: 82>
-        PPC_DTPREL_HIGHEST: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGHEST: 83>
-        PPC_DTPREL_HIGHESTA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_HIGHESTA: 84>
-        PPC_DTPREL_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_DTPREL_LO: 76>
-        PPC_GOT_DTPREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_DTPREL: 89>
-        PPC_GOT_DTPREL_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_DTPREL_HA: 92>
-        PPC_GOT_DTPREL_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_DTPREL_HI: 91>
-        PPC_GOT_DTPREL_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_DTPREL_LO: 90>
-        PPC_GOT_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_HA: 58>
-        PPC_GOT_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_HI: 57>
-        PPC_GOT_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_LO: 56>
-        PPC_GOT_PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_PCREL: 105>
-        PPC_GOT_TLSGD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSGD: 94>
-        PPC_GOT_TLSGD_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSGD_HA: 97>
-        PPC_GOT_TLSGD_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSGD_HI: 96>
-        PPC_GOT_TLSGD_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSGD_LO: 95>
-        PPC_GOT_TLSGD_PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSGD_PCREL: 106>
-        PPC_GOT_TLSLD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSLD: 101>
-        PPC_GOT_TLSLD_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSLD_HA: 104>
-        PPC_GOT_TLSLD_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSLD_HI: 103>
-        PPC_GOT_TLSLD_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSLD_LO: 102>
-        PPC_GOT_TLSLD_PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TLSLD_PCREL: 107>
-        PPC_GOT_TPREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TPREL: 85>
-        PPC_GOT_TPREL_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TPREL_HA: 88>
-        PPC_GOT_TPREL_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TPREL_HI: 87>
-        PPC_GOT_TPREL_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TPREL_LO: 86>
-        PPC_GOT_TPREL_PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_GOT_TPREL_PCREL: 108>
-        PPC_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HA: 49>
-        PPC_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HI: 48>
-        PPC_HIGH: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGH: 50>
-        PPC_HIGHA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGHA: 51>
-        PPC_HIGHER: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGHER: 52>
-        PPC_HIGHERA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGHERA: 53>
-        PPC_HIGHEST: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGHEST: 54>
-        PPC_HIGHESTA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_HIGHESTA: 55>
-        PPC_L: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_L: 65>
-        PPC_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_LO: 47>
-        PPC_LOCAL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_LOCAL: 111>
-        PPC_NOTOC: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_NOTOC: 112>
-        PPC_PCREL_OPT: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_PCREL_OPT: 113>
-        PPC_TLS: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TLS: 93>
-        PPC_TLSGD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TLSGD: 98>
-        PPC_TLSLD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TLSLD: 110>
-        PPC_TLS_PCREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TLS_PCREL: 109>
-        PPC_TOC: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TOC: 60>
-        PPC_TOCBASE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TOCBASE: 59>
-        PPC_TOC_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TOC_HA: 63>
-        PPC_TOC_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TOC_HI: 62>
-        PPC_TOC_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TOC_LO: 61>
-        PPC_TPREL_HA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HA: 69>
-        PPC_TPREL_HI: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HI: 68>
-        PPC_TPREL_HIGH: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGH: 70>
-        PPC_TPREL_HIGHA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGHA: 71>
-        PPC_TPREL_HIGHER: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGHER: 72>
-        PPC_TPREL_HIGHERA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGHERA: 73>
-        PPC_TPREL_HIGHEST: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGHEST: 74>
-        PPC_TPREL_HIGHESTA: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_HIGHESTA: 75>
-        PPC_TPREL_LO: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_TPREL_LO: 67>
-        PPC_U: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.PPC_U: 64>
-        SECREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.SECREL: 26>
-        SIZE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.SIZE: 27>
-        TLSCALL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLSCALL: 17>
-        TLSDESC: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLSDESC: 18>
-        TLSGD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLSGD: 12>
-        TLSLD: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLSLD: 13>
-        TLSLDM: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLSLDM: 14>
-        TLVP: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLVP: 19>
-        TLVPPAGE: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLVPPAGE: 20>
-        TLVPPAGEOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TLVPPAGEOFF: 21>
-        TPOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TPOFF: 15>
-        TPREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.TPREL: 149>
-        VE_GOTOFF_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_GOTOFF_HI32: 141>
-        VE_GOTOFF_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_GOTOFF_LO32: 142>
-        VE_GOT_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_GOT_HI32: 139>
-        VE_GOT_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_GOT_LO32: 140>
-        VE_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_HI32: 135>
-        VE_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_LO32: 136>
-        VE_PC_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_PC_HI32: 137>
-        VE_PC_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_PC_LO32: 138>
-        VE_PLT_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_PLT_HI32: 143>
-        VE_PLT_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_PLT_LO32: 144>
-        VE_TLS_GD_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_TLS_GD_HI32: 145>
-        VE_TLS_GD_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_TLS_GD_LO32: 146>
-        VE_TPOFF_HI32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_TPOFF_HI32: 147>
-        VE_TPOFF_LO32: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.VE_TPOFF_LO32: 148>
-        WASM_MBREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.WASM_MBREL: 126>
-        WASM_TBREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.WASM_TBREL: 127>
-        WASM_TLSREL: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.WASM_TLSREL: 125>
-        WASM_TYPEINDEX: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.WASM_TYPEINDEX: 124>
-        WEAKREF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.WEAKREF: 28>
-        X86_ABS8: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.X86_ABS8: 29>
-        X86_PLTOFF: mcasm._core.mc.SymbolRefExpr.VariantKind # value = <VariantKind.X86_PLTOFF: 30>
-        __members__: dict # value = {'None_': <VariantKind.None_: 0>, 'Invalid': <VariantKind.Invalid: 1>, 'GOT': <VariantKind.GOT: 2>, 'GOTOFF': <VariantKind.GOTOFF: 3>, 'GOTREL': <VariantKind.GOTREL: 4>, 'PCREL': <VariantKind.PCREL: 5>, 'GOTPCREL': <VariantKind.GOTPCREL: 6>, 'GOTTPOFF': <VariantKind.GOTTPOFF: 7>, 'INDNTPOFF': <VariantKind.INDNTPOFF: 8>, 'NTPOFF': <VariantKind.NTPOFF: 9>, 'GOTNTPOFF': <VariantKind.GOTNTPOFF: 10>, 'PLT': <VariantKind.PLT: 11>, 'TLSGD': <VariantKind.TLSGD: 12>, 'TLSLD': <VariantKind.TLSLD: 13>, 'TLSLDM': <VariantKind.TLSLDM: 14>, 'TPOFF': <VariantKind.TPOFF: 15>, 'DTPOFF': <VariantKind.DTPOFF: 16>, 'TLSCALL': <VariantKind.TLSCALL: 17>, 'TLSDESC': <VariantKind.TLSDESC: 18>, 'TLVP': <VariantKind.TLVP: 19>, 'TLVPPAGE': <VariantKind.TLVPPAGE: 20>, 'TLVPPAGEOFF': <VariantKind.TLVPPAGEOFF: 21>, 'PAGE': <VariantKind.PAGE: 22>, 'PAGEOFF': <VariantKind.PAGEOFF: 23>, 'GOTPAGE': <VariantKind.GOTPAGE: 24>, 'GOTPAGEOFF': <VariantKind.GOTPAGEOFF: 25>, 'SECREL': <VariantKind.SECREL: 26>, 'SIZE': <VariantKind.SIZE: 27>, 'WEAKREF': <VariantKind.WEAKREF: 28>, 'X86_ABS8': <VariantKind.X86_ABS8: 29>, 'X86_PLTOFF': <VariantKind.X86_PLTOFF: 30>, 'ARM_NONE': <VariantKind.ARM_NONE: 31>, 'ARM_GOT_PREL': <VariantKind.ARM_GOT_PREL: 32>, 'ARM_TARGET1': <VariantKind.ARM_TARGET1: 33>, 'ARM_TARGET2': <VariantKind.ARM_TARGET2: 34>, 'ARM_PREL31': <VariantKind.ARM_PREL31: 35>, 'ARM_SBREL': <VariantKind.ARM_SBREL: 36>, 'ARM_TLSLDO': <VariantKind.ARM_TLSLDO: 37>, 'ARM_TLSDESCSEQ': <VariantKind.ARM_TLSDESCSEQ: 38>, 'AVR_NONE': <VariantKind.AVR_NONE: 39>, 'AVR_LO8': <VariantKind.AVR_LO8: 40>, 'AVR_HI8': <VariantKind.AVR_HI8: 41>, 'AVR_HLO8': <VariantKind.AVR_HLO8: 42>, 'AVR_DIFF8': <VariantKind.AVR_DIFF8: 43>, 'AVR_DIFF16': <VariantKind.AVR_DIFF16: 44>, 'AVR_DIFF32': <VariantKind.AVR_DIFF32: 45>, 'AVR_PM': <VariantKind.AVR_PM: 46>, 'PPC_LO': <VariantKind.PPC_LO: 47>, 'PPC_HI': <VariantKind.PPC_HI: 48>, 'PPC_HA': <VariantKind.PPC_HA: 49>, 'PPC_HIGH': <VariantKind.PPC_HIGH: 50>, 'PPC_HIGHA': <VariantKind.PPC_HIGHA: 51>, 'PPC_HIGHER': <VariantKind.PPC_HIGHER: 52>, 'PPC_HIGHERA': <VariantKind.PPC_HIGHERA: 53>, 'PPC_HIGHEST': <VariantKind.PPC_HIGHEST: 54>, 'PPC_HIGHESTA': <VariantKind.PPC_HIGHESTA: 55>, 'PPC_GOT_LO': <VariantKind.PPC_GOT_LO: 56>, 'PPC_GOT_HI': <VariantKind.PPC_GOT_HI: 57>, 'PPC_GOT_HA': <VariantKind.PPC_GOT_HA: 58>, 'PPC_TOCBASE': <VariantKind.PPC_TOCBASE: 59>, 'PPC_TOC': <VariantKind.PPC_TOC: 60>, 'PPC_TOC_LO': <VariantKind.PPC_TOC_LO: 61>, 'PPC_TOC_HI': <VariantKind.PPC_TOC_HI: 62>, 'PPC_TOC_HA': <VariantKind.PPC_TOC_HA: 63>, 'PPC_U': <VariantKind.PPC_U: 64>, 'PPC_L': <VariantKind.PPC_L: 65>, 'PPC_DTPMOD': <VariantKind.PPC_DTPMOD: 66>, 'PPC_TPREL_LO': <VariantKind.PPC_TPREL_LO: 67>, 'PPC_TPREL_HI': <VariantKind.PPC_TPREL_HI: 68>, 'PPC_TPREL_HA': <VariantKind.PPC_TPREL_HA: 69>, 'PPC_TPREL_HIGH': <VariantKind.PPC_TPREL_HIGH: 70>, 'PPC_TPREL_HIGHA': <VariantKind.PPC_TPREL_HIGHA: 71>, 'PPC_TPREL_HIGHER': <VariantKind.PPC_TPREL_HIGHER: 72>, 'PPC_TPREL_HIGHERA': <VariantKind.PPC_TPREL_HIGHERA: 73>, 'PPC_TPREL_HIGHEST': <VariantKind.PPC_TPREL_HIGHEST: 74>, 'PPC_TPREL_HIGHESTA': <VariantKind.PPC_TPREL_HIGHESTA: 75>, 'PPC_DTPREL_LO': <VariantKind.PPC_DTPREL_LO: 76>, 'PPC_DTPREL_HI': <VariantKind.PPC_DTPREL_HI: 77>, 'PPC_DTPREL_HA': <VariantKind.PPC_DTPREL_HA: 78>, 'PPC_DTPREL_HIGH': <VariantKind.PPC_DTPREL_HIGH: 79>, 'PPC_DTPREL_HIGHA': <VariantKind.PPC_DTPREL_HIGHA: 80>, 'PPC_DTPREL_HIGHER': <VariantKind.PPC_DTPREL_HIGHER: 81>, 'PPC_DTPREL_HIGHERA': <VariantKind.PPC_DTPREL_HIGHERA: 82>, 'PPC_DTPREL_HIGHEST': <VariantKind.PPC_DTPREL_HIGHEST: 83>, 'PPC_DTPREL_HIGHESTA': <VariantKind.PPC_DTPREL_HIGHESTA: 84>, 'PPC_GOT_TPREL': <VariantKind.PPC_GOT_TPREL: 85>, 'PPC_GOT_TPREL_LO': <VariantKind.PPC_GOT_TPREL_LO: 86>, 'PPC_GOT_TPREL_HI': <VariantKind.PPC_GOT_TPREL_HI: 87>, 'PPC_GOT_TPREL_HA': <VariantKind.PPC_GOT_TPREL_HA: 88>, 'PPC_GOT_DTPREL': <VariantKind.PPC_GOT_DTPREL: 89>, 'PPC_GOT_DTPREL_LO': <VariantKind.PPC_GOT_DTPREL_LO: 90>, 'PPC_GOT_DTPREL_HI': <VariantKind.PPC_GOT_DTPREL_HI: 91>, 'PPC_GOT_DTPREL_HA': <VariantKind.PPC_GOT_DTPREL_HA: 92>, 'PPC_TLS': <VariantKind.PPC_TLS: 93>, 'PPC_GOT_TLSGD': <VariantKind.PPC_GOT_TLSGD: 94>, 'PPC_GOT_TLSGD_LO': <VariantKind.PPC_GOT_TLSGD_LO: 95>, 'PPC_GOT_TLSGD_HI': <VariantKind.PPC_GOT_TLSGD_HI: 96>, 'PPC_GOT_TLSGD_HA': <VariantKind.PPC_GOT_TLSGD_HA: 97>, 'PPC_TLSGD': <VariantKind.PPC_TLSGD: 98>, 'PPC_AIX_TLSGD': <VariantKind.PPC_AIX_TLSGD: 99>, 'PPC_AIX_TLSGDM': <VariantKind.PPC_AIX_TLSGDM: 100>, 'PPC_GOT_TLSLD': <VariantKind.PPC_GOT_TLSLD: 101>, 'PPC_GOT_TLSLD_LO': <VariantKind.PPC_GOT_TLSLD_LO: 102>, 'PPC_GOT_TLSLD_HI': <VariantKind.PPC_GOT_TLSLD_HI: 103>, 'PPC_GOT_TLSLD_HA': <VariantKind.PPC_GOT_TLSLD_HA: 104>, 'PPC_GOT_PCREL': <VariantKind.PPC_GOT_PCREL: 105>, 'PPC_GOT_TLSGD_PCREL': <VariantKind.PPC_GOT_TLSGD_PCREL: 106>, 'PPC_GOT_TLSLD_PCREL': <VariantKind.PPC_GOT_TLSLD_PCREL: 107>, 'PPC_GOT_TPREL_PCREL': <VariantKind.PPC_GOT_TPREL_PCREL: 108>, 'PPC_TLS_PCREL': <VariantKind.PPC_TLS_PCREL: 109>, 'PPC_TLSLD': <VariantKind.PPC_TLSLD: 110>, 'PPC_LOCAL': <VariantKind.PPC_LOCAL: 111>, 'PPC_NOTOC': <VariantKind.PPC_NOTOC: 112>, 'PPC_PCREL_OPT': <VariantKind.PPC_PCREL_OPT: 113>, 'COFF_IMGREL32': <VariantKind.COFF_IMGREL32: 114>, 'Hexagon_LO16': <VariantKind.Hexagon_LO16: 115>, 'Hexagon_HI16': <VariantKind.Hexagon_HI16: 116>, 'Hexagon_GPREL': <VariantKind.Hexagon_GPREL: 117>, 'Hexagon_GD_GOT': <VariantKind.Hexagon_GD_GOT: 118>, 'Hexagon_LD_GOT': <VariantKind.Hexagon_LD_GOT: 119>, 'Hexagon_GD_PLT': <VariantKind.Hexagon_GD_PLT: 120>, 'Hexagon_LD_PLT': <VariantKind.Hexagon_LD_PLT: 121>, 'Hexagon_IE': <VariantKind.Hexagon_IE: 122>, 'Hexagon_IE_GOT': <VariantKind.Hexagon_IE_GOT: 123>, 'WASM_TYPEINDEX': <VariantKind.WASM_TYPEINDEX: 124>, 'WASM_TLSREL': <VariantKind.WASM_TLSREL: 125>, 'WASM_MBREL': <VariantKind.WASM_MBREL: 126>, 'WASM_TBREL': <VariantKind.WASM_TBREL: 127>, 'AMDGPU_GOTPCREL32_LO': <VariantKind.AMDGPU_GOTPCREL32_LO: 128>, 'AMDGPU_GOTPCREL32_HI': <VariantKind.AMDGPU_GOTPCREL32_HI: 129>, 'AMDGPU_REL32_LO': <VariantKind.AMDGPU_REL32_LO: 130>, 'AMDGPU_REL32_HI': <VariantKind.AMDGPU_REL32_HI: 131>, 'AMDGPU_REL64': <VariantKind.AMDGPU_REL64: 132>, 'AMDGPU_ABS32_LO': <VariantKind.AMDGPU_ABS32_LO: 133>, 'AMDGPU_ABS32_HI': <VariantKind.AMDGPU_ABS32_HI: 134>, 'VE_HI32': <VariantKind.VE_HI32: 135>, 'VE_LO32': <VariantKind.VE_LO32: 136>, 'VE_PC_HI32': <VariantKind.VE_PC_HI32: 137>, 'VE_PC_LO32': <VariantKind.VE_PC_LO32: 138>, 'VE_GOT_HI32': <VariantKind.VE_GOT_HI32: 139>, 'VE_GOT_LO32': <VariantKind.VE_GOT_LO32: 140>, 'VE_GOTOFF_HI32': <VariantKind.VE_GOTOFF_HI32: 141>, 'VE_GOTOFF_LO32': <VariantKind.VE_GOTOFF_LO32: 142>, 'VE_PLT_HI32': <VariantKind.VE_PLT_HI32: 143>, 'VE_PLT_LO32': <VariantKind.VE_PLT_LO32: 144>, 'VE_TLS_GD_HI32': <VariantKind.VE_TLS_GD_HI32: 145>, 'VE_TLS_GD_LO32': <VariantKind.VE_TLS_GD_LO32: 146>, 'VE_TPOFF_HI32': <VariantKind.VE_TPOFF_HI32: 147>, 'VE_TPOFF_LO32': <VariantKind.VE_TPOFF_LO32: 148>, 'TPREL': <VariantKind.TPREL: 149>, 'DTPREL': <VariantKind.DTPREL: 150>}
-        pass
+        def value(self) -> int: ...
+
     @property
-    def symbol(self) -> Symbol:
-        """
-        :type: Symbol
-        """
+    def symbol(self) -> Symbol: ...
     @property
-    def variant_kind(self) -> SymbolRefExpr.VariantKind:
-        """
-        :type: SymbolRefExpr.VariantKind
-        """
-    pass
+    def variant_kind(self) -> SymbolRefExpr.VariantKind: ...
+
 class TargetExpr(Expr):
     pass
-class TargetExprAArch64(TargetExpr, Expr):
+
+class TargetExprAArch64(TargetExpr):
     @property
-    def sub_expr(self) -> Expr:
-        """
-        :type: Expr
-        """
+    def sub_expr(self) -> Expr: ...
     @property
-    def variant_kind_name(self) -> str:
-        """
-        :type: str
-        """
-    pass
-class TargetExprMips(TargetExpr, Expr):
-    pass
-class VersionMinType():
+    def variant_kind_name(self) -> str: ...
+
+class TargetExprMips(TargetExpr):
+    @property
+    def sub_expr(self) -> Expr: ...
+    @property
+    def variant_kind(self) -> int: ...
+
+class VersionMinType:
     """
     Members:
 
@@ -1245,28 +1501,33 @@ class VersionMinType():
 
       WatchOSVersionMin
     """
-    def __eq__(self, other: object) -> bool: ...
+
+    IOSVersionMin: typing.ClassVar[
+        VersionMinType
+    ]  # value = <VersionMinType.IOSVersionMin: 0>
+    OSXVersionMin: typing.ClassVar[
+        VersionMinType
+    ]  # value = <VersionMinType.OSXVersionMin: 1>
+    TvOSVersionMin: typing.ClassVar[
+        VersionMinType
+    ]  # value = <VersionMinType.TvOSVersionMin: 2>
+    WatchOSVersionMin: typing.ClassVar[
+        VersionMinType
+    ]  # value = <VersionMinType.WatchOSVersionMin: 3>
+    __members__: typing.ClassVar[
+        dict[str, VersionMinType]
+    ]  # value = {'IOSVersionMin': <VersionMinType.IOSVersionMin: 0>, 'OSXVersionMin': <VersionMinType.OSXVersionMin: 1>, 'TvOSVersionMin': <VersionMinType.TvOSVersionMin: 2>, 'WatchOSVersionMin': <VersionMinType.WatchOSVersionMin: 3>}
+    def __eq__(self, other: typing.Any) -> bool: ...
     def __getstate__(self) -> int: ...
     def __hash__(self) -> int: ...
     def __index__(self) -> int: ...
-    def __init__(self, value: int) -> None: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
     def __int__(self) -> int: ...
-    def __ne__(self, other: object) -> bool: ...
+    def __ne__(self, other: typing.Any) -> bool: ...
     def __repr__(self) -> str: ...
-    def __setstate__(self, state: int) -> None: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
+    def __str__(self) -> str: ...
     @property
-    def name(self) -> str:
-        """
-        :type: str
-        """
+    def name(self) -> str: ...
     @property
-    def value(self) -> int:
-        """
-        :type: int
-        """
-    IOSVersionMin: mcasm._core.mc.VersionMinType # value = <VersionMinType.IOSVersionMin: 0>
-    OSXVersionMin: mcasm._core.mc.VersionMinType # value = <VersionMinType.OSXVersionMin: 1>
-    TvOSVersionMin: mcasm._core.mc.VersionMinType # value = <VersionMinType.TvOSVersionMin: 2>
-    WatchOSVersionMin: mcasm._core.mc.VersionMinType # value = <VersionMinType.WatchOSVersionMin: 3>
-    __members__: dict # value = {'IOSVersionMin': <VersionMinType.IOSVersionMin: 0>, 'OSXVersionMin': <VersionMinType.OSXVersionMin: 1>, 'TvOSVersionMin': <VersionMinType.TvOSVersionMin: 2>, 'WatchOSVersionMin': <VersionMinType.WatchOSVersionMin: 3>}
-    pass
+    def value(self) -> int: ...

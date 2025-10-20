@@ -1,8 +1,15 @@
 from __future__ import annotations
+import collections.abc
 import typing
 from . import mc
 
-__all__ = ["Assembler", "ParserState", "Streamer", "X86Syntax", "mc"]
+__all__: list[str] = [
+    "Assembler",
+    "ParserState",
+    "Streamer",
+    "X86Syntax",
+    "mc",
+]
 
 class Assembler:
     implicit_cfi_procedure: bool
@@ -28,14 +35,15 @@ class Streamer:
         self, state: ParserState, symbol: mc.Symbol
     ) -> None: ...
     def change_section(
-        self,
-        state: ParserState,
-        section: mc.Section,
-        subsection: typing.Optional[mc.Expr],
+        self, state: ParserState, section: mc.Section, subsection: mc.Expr
     ) -> None: ...
     def diagnostic(self, state: ParserState, diag: mc.Diagnostic) -> None: ...
     def emit_absolute_symbol_diff(
-        self, state: ParserState, hi: mc.Symbol, lo: mc.Symbol, size: int
+        self,
+        state: ParserState,
+        hi: mc.Symbol,
+        lo: mc.Symbol,
+        size: typing.SupportsInt,
     ) -> None: ...
     def emit_absolute_symbol_diff_as_uleb128(
         self, state: ParserState, hi: mc.Symbol, lo: mc.Symbol
@@ -50,7 +58,7 @@ class Streamer:
     ) -> None: ...
     def emit_binary_data(self, state: ParserState, data: bytes) -> None: ...
     def emit_bundle_align_mode(
-        self, state: ParserState, align_pow_2: int
+        self, state: ParserState, align_pow_2: typing.SupportsInt
     ) -> None: ...
     def emit_bundle_lock(
         self, state: ParserState, align_to_end: bool
@@ -58,56 +66,70 @@ class Streamer:
     def emit_bundle_unlock(self, state: ParserState) -> None: ...
     def emit_bytes(self, state: ParserState, data: bytes) -> None: ...
     def emit_cfi_adjust_cfa_offset(
-        self, state: ParserState, adjustment: int
+        self, state: ParserState, adjustment: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_b_key_frame(self, state: ParserState) -> None: ...
     def emit_cfi_def_cfa(
-        self, state: ParserState, register: int, offset: int
+        self,
+        state: ParserState,
+        register: typing.SupportsInt,
+        offset: typing.SupportsInt,
     ) -> None: ...
     def emit_cfi_def_cfa_offset(
-        self, state: ParserState, offset: int
+        self, state: ParserState, offset: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_def_cfa_register(
-        self, state: ParserState, register: int
+        self, state: ParserState, register: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_end_proc_impl(
         self, state: ParserState, cur_frame: mc.DwarfFrameInfo
     ) -> None: ...
     def emit_cfi_escape(self, state: ParserState, values: bytes) -> None: ...
     def emit_cfi_gnu_args_size(
-        self, state: ParserState, size: int
+        self, state: ParserState, size: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_llvm_def_aspace_cfa(
         self,
         state: ParserState,
-        register: int,
-        offset: int,
-        address_space: int,
+        register: typing.SupportsInt,
+        offset: typing.SupportsInt,
+        address_space: typing.SupportsInt,
     ) -> None: ...
     def emit_cfi_lsda(
-        self, state: ParserState, sym: mc.Symbol, encoding: int
+        self, state: ParserState, sym: mc.Symbol, encoding: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_negate_ra_state(self, state: ParserState) -> None: ...
     def emit_cfi_offset(
-        self, state: ParserState, register: int, offset: int
+        self,
+        state: ParserState,
+        register: typing.SupportsInt,
+        offset: typing.SupportsInt,
     ) -> None: ...
     def emit_cfi_personality(
-        self, state: ParserState, sym: mc.Symbol, encoding: int
+        self, state: ParserState, sym: mc.Symbol, encoding: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_register(
-        self, state: ParserState, register_1: int, register_2: int
+        self,
+        state: ParserState,
+        register_1: typing.SupportsInt,
+        register_2: typing.SupportsInt,
     ) -> None: ...
     def emit_cfi_rel_offset(
-        self, state: ParserState, register: int, offset: int
+        self,
+        state: ParserState,
+        register: typing.SupportsInt,
+        offset: typing.SupportsInt,
     ) -> None: ...
     def emit_cfi_remember_state(self, state: ParserState) -> None: ...
-    def emit_cfi_restore(self, state: ParserState, register: int) -> None: ...
+    def emit_cfi_restore(
+        self, state: ParserState, register: typing.SupportsInt
+    ) -> None: ...
     def emit_cfi_restore_state(self, state: ParserState) -> None: ...
     def emit_cfi_return_column(
-        self, state: ParserState, register: int
+        self, state: ParserState, register: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_same_value(
-        self, state: ParserState, register: int
+        self, state: ParserState, register: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_sections(
         self, state: ParserState, eh: bool, debug: bool
@@ -117,7 +139,7 @@ class Streamer:
         self, state: ParserState, frame: mc.DwarfFrameInfo
     ) -> None: ...
     def emit_cfi_undefined(
-        self, state: ParserState, register: int
+        self, state: ParserState, register: typing.SupportsInt
     ) -> None: ...
     def emit_cfi_window_save(self, state: ParserState) -> None: ...
     def emit_cg_profile_entry(
@@ -125,19 +147,22 @@ class Streamer:
         state: ParserState,
         from_: mc.SymbolRefExpr,
         to: mc.SymbolRefExpr,
-        count: int,
+        count: typing.SupportsInt,
     ) -> None: ...
     def emit_code_alignment(
-        self, state: ParserState, byte_alignment: int, max_bytes_to_emit: int
+        self,
+        state: ParserState,
+        byte_alignment: typing.SupportsInt,
+        max_bytes_to_emit: typing.SupportsInt,
     ) -> None: ...
     def emit_coff_imgprel32(
-        self, state: ParserState, symbol: mc.Symbol, offset: int
+        self, state: ParserState, symbol: mc.Symbol, offset: typing.SupportsInt
     ) -> None: ...
     def emit_coff_safe_seh(
         self, state: ParserState, symbol: mc.Symbol
     ) -> None: ...
     def emit_coff_secprel32(
-        self, state: ParserState, symbol: mc.Symbol, offset: int
+        self, state: ParserState, symbol: mc.Symbol, offset: typing.SupportsInt
     ) -> None: ...
     def emit_coff_section_index(
         self, state: ParserState, symbol: mc.Symbol
@@ -146,59 +171,61 @@ class Streamer:
         self, state: ParserState, symbol: mc.Symbol
     ) -> None: ...
     def emit_coff_symbol_storage_class(
-        self, state: ParserState, storage_class: int
+        self, state: ParserState, storage_class: typing.SupportsInt
     ) -> None: ...
-    def emit_coff_symbol_type(self, state: ParserState, type: int) -> None: ...
+    def emit_coff_symbol_type(
+        self, state: ParserState, type: typing.SupportsInt
+    ) -> None: ...
     def emit_common_symbol(
         self,
         state: ParserState,
         symbol: mc.Symbol,
-        size: int,
-        byte_alignment: int,
+        size: typing.SupportsInt,
+        byte_alignment: typing.SupportsInt,
     ) -> None: ...
     def emit_cv_file_checksum_offset_directive(
-        self, state: ParserState, file_no: int
+        self, state: ParserState, file_no: typing.SupportsInt
     ) -> None: ...
     def emit_cv_file_checksums_directive(self, state: ParserState) -> None: ...
     def emit_cv_fpo_data(
         self, state: ParserState, proc_sym: mc.Symbol, loc: mc.SourceLocation
     ) -> None: ...
     def emit_cv_func_id_directive(
-        self, state: ParserState, function_id: int
+        self, state: ParserState, function_id: typing.SupportsInt
     ) -> bool: ...
     def emit_cv_inline_line_table_directive(
         self,
         state: ParserState,
-        primary_function_id: int,
-        source_file_id: int,
-        source_line_num: int,
+        primary_function_id: typing.SupportsInt,
+        source_file_id: typing.SupportsInt,
+        source_line_num: typing.SupportsInt,
         fn_start_sym: mc.Symbol,
         fn_end_sym: mc.Symbol,
     ) -> None: ...
     def emit_cv_inline_site_id_directive(
         self,
         state: ParserState,
-        function_id: int,
-        ia_func: int,
-        ia_file: int,
-        ia_line: int,
-        ia_col: int,
+        function_id: typing.SupportsInt,
+        ia_func: typing.SupportsInt,
+        ia_file: typing.SupportsInt,
+        ia_line: typing.SupportsInt,
+        ia_col: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> bool: ...
     def emit_cv_line_table_directive(
         self,
         state: ParserState,
-        function_id: int,
+        function_id: typing.SupportsInt,
         fn_start: mc.Symbol,
         fn_end: mc.Symbol,
     ) -> None: ...
     def emit_cv_loc_directive(
         self,
         state: ParserState,
-        function_id: int,
-        file_no: int,
-        line: int,
-        column: int,
+        function_id: typing.SupportsInt,
+        file_no: typing.SupportsInt,
+        line: typing.SupportsInt,
+        column: typing.SupportsInt,
         prologue_end: bool,
         is_stmt: bool,
         file_name: str,
@@ -217,10 +244,10 @@ class Streamer:
     def emit_dwarf_advance_line_addr(
         self,
         state: ParserState,
-        line_delta: int,
+        line_delta: typing.SupportsInt,
         last_label: mc.Symbol,
         label: mc.Symbol,
-        pointer_size: int,
+        pointer_size: typing.SupportsInt,
     ) -> None: ...
     def emit_dwarf_line_end_entry(
         self, state: ParserState, section: mc.Section, last_label: mc.Symbol
@@ -231,12 +258,12 @@ class Streamer:
     def emit_dwarf_loc_directive(
         self,
         state: ParserState,
-        file_no: int,
-        line: int,
-        column: int,
-        flags: int,
-        isa: int,
-        discriminator: int,
+        file_no: typing.SupportsInt,
+        line: typing.SupportsInt,
+        column: typing.SupportsInt,
+        flags: typing.SupportsInt,
+        isa: typing.SupportsInt,
+        discriminator: typing.SupportsInt,
         file_name: str,
     ) -> None: ...
     def emit_eh_sym_attributes(
@@ -257,12 +284,15 @@ class Streamer:
         self,
         state: ParserState,
         num_values: mc.Expr,
-        size: int,
-        expr: int,
+        size: typing.SupportsInt,
+        expr: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_gnu_attribute(
-        self, state: ParserState, tag: int, value: int
+        self,
+        state: ParserState,
+        tag: typing.SupportsInt,
+        value: typing.SupportsInt,
     ) -> None: ...
     def emit_gprel32_value(
         self, state: ParserState, value: mc.Expr
@@ -276,35 +306,44 @@ class Streamer:
         state: ParserState,
         inst: mc.Instruction,
         data: bytes,
-        fixups: typing.List[mc.Fixup],
+        fixups: collections.abc.Sequence[mc.Fixup],
     ) -> None: ...
     def emit_int_value(
-        self, state: ParserState, value: int, size: int
+        self,
+        state: ParserState,
+        value: typing.SupportsInt,
+        size: typing.SupportsInt,
     ) -> None: ...
     def emit_int_value_in_hex(
-        self, state: ParserState, value: int, size: int
+        self,
+        state: ParserState,
+        value: typing.SupportsInt,
+        size: typing.SupportsInt,
     ) -> None: ...
     def emit_int_value_in_hex_with_padding(
-        self, state: ParserState, value: int, size: int
+        self,
+        state: ParserState,
+        value: typing.SupportsInt,
+        size: typing.SupportsInt,
     ) -> None: ...
     def emit_label(
         self, state: ParserState, symbol: mc.Symbol, loc: mc.SourceLocation
     ) -> None: ...
     def emit_linker_options(
-        self, state: ParserState, kind: typing.List[str]
+        self, state: ParserState, kind: collections.abc.Sequence[str]
     ) -> None: ...
     def emit_local_common_symbol(
         self,
         state: ParserState,
         symbol: mc.Symbol,
-        size: int,
-        byte_alignment: int,
+        size: typing.SupportsInt,
+        byte_alignment: typing.SupportsInt,
     ) -> None: ...
     def emit_nops(
         self,
         state: ParserState,
-        num_bytes: int,
-        controlled_nop_length: int,
+        num_bytes: typing.SupportsInt,
+        controlled_nop_length: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_raw_comment(
@@ -318,7 +357,10 @@ class Streamer:
         self, state: ParserState, symbol: mc.Symbol, attribute: mc.SymbolAttr
     ) -> bool: ...
     def emit_symbol_desc(
-        self, state: ParserState, symbol: mc.Symbol, desc_value: int
+        self,
+        state: ParserState,
+        symbol: mc.Symbol,
+        desc_value: typing.SupportsInt,
     ) -> None: ...
     def emit_syntax_directive(self, state: ParserState) -> None: ...
     def emit_tbss_symbol(
@@ -326,8 +368,8 @@ class Streamer:
         state: ParserState,
         section: mc.Section,
         symbol: mc.Symbol,
-        size: int,
-        byte_alignment: int,
+        size: typing.SupportsInt,
+        byte_alignment: typing.SupportsInt,
     ) -> None: ...
     def emit_thumb_func(self, state: ParserState, func: mc.Symbol) -> None: ...
     def emit_tprel32_value(
@@ -343,36 +385,39 @@ class Streamer:
         self,
         state: ParserState,
         num_bytes: mc.Expr,
-        fill_value: int,
+        fill_value: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_value_impl(
         self,
         state: ParserState,
         value: mc.Expr,
-        size: int,
+        size: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_value_to_alignment(
         self,
         state: ParserState,
-        byte_alignment: int,
-        value: int,
-        value_size: int,
-        max_bytes_to_emit: int,
+        byte_alignment: typing.SupportsInt,
+        value: typing.SupportsInt,
+        value_size: typing.SupportsInt,
+        max_bytes_to_emit: typing.SupportsInt,
     ) -> None: ...
     def emit_value_to_offset(
         self,
         state: ParserState,
         offset: mc.Expr,
-        value: int,
+        value: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_weak_reference(
         self, state: ParserState, alias: mc.Symbol, symbol: mc.Symbol
     ) -> None: ...
     def emit_win_cfi_alloc_stack(
-        self, state: ParserState, size: int, loc: mc.SourceLocation
+        self,
+        state: ParserState,
+        size: typing.SupportsInt,
+        loc: mc.SourceLocation,
     ) -> None: ...
     def emit_win_cfi_end_chained(
         self, state: ParserState, loc: mc.SourceLocation
@@ -396,21 +441,21 @@ class Streamer:
         self,
         state: ParserState,
         register: mc.Register,
-        offset: int,
+        offset: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_win_cfi_save_xmm(
         self,
         state: ParserState,
         register: mc.Register,
-        offset: int,
+        offset: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_win_cfi_set_frame(
         self,
         state: ParserState,
         register: mc.Register,
-        offset: int,
+        offset: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def emit_win_cfi_start_chained(
@@ -434,9 +479,9 @@ class Streamer:
         self,
         state: ParserState,
         label_sym: mc.Symbol,
-        size: int,
+        size: typing.SupportsInt,
         c_sect_sym: mc.Symbol,
-        byte_alignment: int,
+        byte_alignment: typing.SupportsInt,
     ) -> None: ...
     def emit_xcoff_rename_directive(
         self, state: ParserState, name: mc.Symbol, rename: str
@@ -453,19 +498,19 @@ class Streamer:
         state: ParserState,
         section: mc.Section,
         symbol: mc.Symbol,
-        size: int,
-        byte_alignment: int,
+        size: typing.SupportsInt,
+        byte_alignment: typing.SupportsInt,
         loc: mc.SourceLocation,
     ) -> None: ...
     def end_coff_symbol_def(self, state: ParserState) -> None: ...
     def get_dwarf_line_table_symbol(
-        self, state: ParserState, c_uid: int
+        self, state: ParserState, c_uid: typing.SupportsInt
     ) -> mc.Symbol: ...
     def init_sections(
         self, state: ParserState, no_exec_stack: bool
     ) -> None: ...
     def unhandled_event(
-        self, name: typing.Any, base_impl: typing.Callable, *args
+        self, name: typing.Any, base_impl: collections.abc.Callable, *args
     ) -> typing.Any: ...
 
 class X86Syntax:
@@ -486,11 +531,11 @@ class X86Syntax:
     def __getstate__(self) -> int: ...
     def __hash__(self) -> int: ...
     def __index__(self) -> int: ...
-    def __init__(self, value: int) -> None: ...
+    def __init__(self, value: typing.SupportsInt) -> None: ...
     def __int__(self) -> int: ...
     def __ne__(self, other: typing.Any) -> bool: ...
     def __repr__(self) -> str: ...
-    def __setstate__(self, state: int) -> None: ...
+    def __setstate__(self, state: typing.SupportsInt) -> None: ...
     def __str__(self) -> str: ...
     @property
     def name(self) -> str: ...

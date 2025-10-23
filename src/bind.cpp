@@ -2582,7 +2582,7 @@ PYBIND11_MODULE(_core, m) {
            "state"_a)
       .def("change_section",
            &PyStreamer::change_section,
-           "state"_a, "section"_a, "subsection"_a)
+           "state"_a, "section"_a, "subsection"_a = py::none())
       .def("init_sections",
            &PyStreamer::init_sections,
            "state"_a, "no_exec_stack"_a)

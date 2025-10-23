@@ -34,7 +34,10 @@ class Streamer:
         self, state: ParserState, symbol: mc.Symbol
     ) -> None: ...
     def change_section(
-        self, state: ParserState, section: mc.Section, subsection: mc.Expr
+        self,
+        state: ParserState,
+        section: mc.Section,
+        subsection: mc.Expr = None,
     ) -> None: ...
     def diagnostic(self, state: ParserState, diag: mc.Diagnostic) -> None: ...
     def emit_absolute_symbol_diff(

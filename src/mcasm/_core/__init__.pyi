@@ -37,7 +37,11 @@ class Streamer:
         self,
         state: ParserState,
         section: mc.Section,
-        subsection: mc.Expr = None,
+        # Make `subsection` optional.
+        # pybind11-stubgen originally generates `subsection: mc.Expr,`
+        # but it doesn't current support emitting Optional[...] types.
+        # We therefore edit this stub manually to use Optional[mc.Expr].
+        subsection: typing.Optional[mc.Expr],
     ) -> None: ...
     def diagnostic(self, state: ParserState, diag: mc.Diagnostic) -> None: ...
     def emit_absolute_symbol_diff(

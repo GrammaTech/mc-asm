@@ -351,7 +351,7 @@ public:
     return wrap(State, llvm::cast<llvm::MipsMCExpr>(Value)->getSubExpr());
   }
   auto get_variant_kind() const {
-    return (int)llvm::cast<llvm::MipsMCExpr>(Value)->getKind();
+    return llvm::cast<llvm::MipsMCExpr>(Value)->getKind();
   }
 };
 

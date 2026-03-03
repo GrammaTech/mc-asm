@@ -2,8 +2,6 @@ FROM quay.io/pypa/manylinux2014_x86_64
 
 WORKDIR /gt
 
-ENV PATH="${PATH}:/opt/python/cp36-cp36m/bin/"
-
 RUN yum install -y ninja-build xz wget
 
 RUN wget https://github.com/llvm/llvm-project/releases/download/llvmorg-14.0.6/llvm-14.0.6.src.tar.xz && \

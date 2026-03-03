@@ -33,7 +33,20 @@ check-format:
       EOF
       ) && exit 1)
 
+.linux-version-matrix:
+  parallel:
+    matrix:
+      - VERSION:
+        - "3.8"
+        - "3.9"
+        - "3.10"
+        - "3.11"
+        - "3.12"
+        - "3.13"
+        - "3.14"
+
 build-linux:
+  extends: [.linux-version-matrix]
   stage: build
   needs: [check-format]
   image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14-manylinux2014
@@ -43,12 +56,8 @@ build-linux:
       - mcasm*.whl
     expire_in: 1 week
   script:
-    - python3.7 -m build --wheel
-    - python3.8 -m build --wheel
-    - python3.9 -m build --wheel
-    - python3.10 -m build --wheel
-    - python3.11 -m build --wheel
-    - find dist -name \*.whl -print0 | xargs -0 -n1 auditwheel repair -w dist/wheelhouse
+    - python$VERSION -m build --wheel
+    - auditwheel repair -w dist/wheelhouse dist/*.whl
     - cp dist/wheelhouse/*.whl ./
 
 build-windows:
@@ -70,7 +79,9 @@ build-windows:
       done
     - cp dist/mcasm*.whl ./
 
-.test-linux: &test_linux
+test-linux:
+  extends: .linux-version-matrix
+  image: python:$VERSION-slim
   stage: test
   needs: [build-linux]
   script:
@@ -81,26 +92,6 @@ build-windows:
     when: always
     reports:
       junit: report.xml
-
-test-linux-py37:
-  image: python:3.7-slim
-  <<: *test_linux
-
-test-linux-py38:
-  image: python:3.9-slim
-  <<: *test_linux
-
-test-linux-py39:
-  image: python:3.9-slim
-  <<: *test_linux
-
-test-linux-py310:
-  image: python:3.10-slim
-  <<: *test_linux
-
-test-linux-py311:
-  image: python:3.11-slim
-  <<: *test_linux
 
 # This job ensures that:
 #   - Release branches never publish -dev packages, and packages

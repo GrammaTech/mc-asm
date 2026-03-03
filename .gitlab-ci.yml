@@ -45,6 +45,14 @@ check-format:
         - "3.13"
         - "3.14"
 
+.windows-version-matrix:
+  parallel:
+    matrix:
+      - VERSION:
+        - "38"
+        - "39"
+        - "310"
+
 build-linux:
   extends: [.linux-version-matrix]
   stage: build
@@ -61,22 +69,19 @@ build-linux:
     - cp dist/wheelhouse/*.whl ./
 
 build-windows:
+  extends: [.windows-version-matrix]
   stage: build
   tags: [mcasm-windows]
-  variables:
-    PYTHON_VERSIONS: "37 38 39 310"
   artifacts:
     paths:
       - mcasm*.whl
   script:
-    - for version in $PYTHON_VERSIONS; do
-        echo "Building wheel for Python $version";
-        pip="/cygdrive/c/Python${version}/Scripts/pip.exe";
-        pipx=$(cygpath -w "/cygdrive/c/Python${version}/Scripts/pipx.exe");
-        $pip install -r requirements-dev.txt;
-        $pip install pipx;
-        cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $pipx run build --wheel" | tee /dev/null;
-      done
+    - echo "Building wheel for Python $VERSION";
+    - pip="/cygdrive/c/Python${VERSION}/Scripts/pip.exe";
+    - pipx=$(cygpath -w "/cygdrive/c/Python${VERSION}/Scripts/pipx.exe");
+    - $pip install -r requirements-dev.txt;
+    - $pip install pipx;
+    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $pipx run build --wheel" | tee /dev/null;
     - cp dist/mcasm*.whl ./
 
 test-linux:

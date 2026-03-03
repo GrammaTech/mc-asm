@@ -67,13 +67,13 @@ def test_instruction(
         "emit_instruction",
     ]
 
-    assert streamer.change_section.called_once()
+    streamer.change_section.assert_called_once()
     state, section, subsection = streamer.change_section.call_args[0]
     assert isinstance(section, mcasm.mc.SectionELF)
     assert section.name == ".text"
     assert subsection is None
 
-    assert streamer.emit_instruction.called_once()
+    streamer.emit_instruction.assert_called_once()
     state, inst, bytes, fixups = streamer.emit_instruction.call_args[0]
     assert bytes == byte_str
     assert inst.desc.is_move_reg
@@ -106,12 +106,12 @@ def test_data():
     assert section.name == ".data"
     assert subsection is None
 
-    assert streamer.emit_int_value.called_once()
+    streamer.emit_int_value.assert_called_once()
     state, value, size = streamer.emit_int_value.call_args[0]
     assert value == 42
     assert size == 1
 
-    assert streamer.emit_bytes.called_once()
+    streamer.emit_bytes.assert_called_once()
     state, bytes = streamer.emit_bytes.call_args[0]
     assert bytes == b"*"
 
@@ -129,12 +129,12 @@ def test_anon_symbol():
         "emit_assignment",
     ]
 
-    assert streamer.emit_label.called_once()
+    streamer.emit_label.assert_called_once()
     state, label_symbol, loc = streamer.emit_label.call_args[0]
     assert label_symbol.name
     assert label_symbol.is_temporary
 
-    assert streamer.emit_assignment.called_once()
+    streamer.emit_assignment.assert_called_once()
     state, assignment_symbol, value = streamer.emit_assignment.call_args[0]
     assert assignment_symbol.name == "x"
     assert isinstance(value, mcasm.mc.SymbolRefExpr)
@@ -166,11 +166,11 @@ def test_explicit_cfi_directives():
         "emit_cfi_end_proc_impl",
     ]
 
-    assert streamer.emit_cfi_start_proc_impl.called_once()
-    assert streamer.emit_cfi_undefined.called_once()
+    streamer.emit_cfi_start_proc_impl.assert_called_once()
+    streamer.emit_cfi_undefined.assert_called_once()
     state, register = streamer.emit_cfi_undefined.call_args[0]
     assert register == 15
-    assert streamer.emit_cfi_end_proc_impl.called_once()
+    streamer.emit_cfi_end_proc_impl.assert_called_once()
 
 
 def test_implicit_cfi_directives():
@@ -191,11 +191,11 @@ def test_implicit_cfi_directives():
         "emit_cfi_end_proc_impl",
     ]
 
-    assert streamer.emit_cfi_start_proc_impl.called_once()
-    assert streamer.emit_cfi_undefined.called_once()
+    streamer.emit_cfi_start_proc_impl.assert_called_once()
+    streamer.emit_cfi_undefined.assert_called_once()
     state, register = streamer.emit_cfi_undefined.call_args[0]
     assert register == 15
-    assert streamer.emit_cfi_end_proc_impl.called_once()
+    streamer.emit_cfi_end_proc_impl.assert_called_once()
 
 
 def test_implicit_cfi_directives_loc():
@@ -267,7 +267,7 @@ def test_parse_error():
         "diagnostic",
     ]
 
-    assert streamer.diagnostic.called_once()
+    streamer.diagnostic.assert_called_once()
     state, diag = streamer.diagnostic.call_args[0]
     assert diag.kind == mcasm.mc.Diagnostic.Kind.Error
     assert diag.lineno == 1
@@ -290,7 +290,7 @@ def test_context_error():
         "diagnostic",
     ]
 
-    assert streamer.diagnostic.called_once()
+    streamer.diagnostic.assert_called_once()
     state, diag = streamer.diagnostic.call_args[0]
     assert diag.kind == mcasm.mc.Diagnostic.Kind.Error
     assert diag.lineno == 1

@@ -33,7 +33,7 @@ check-format:
       EOF
       ) && exit 1)
 
-.linux-version-matrix:
+.python-version-matrix:
   parallel:
     matrix:
       - VERSION:
@@ -45,16 +45,8 @@ check-format:
         - "3.13"
         - "3.14"
 
-.windows-version-matrix:
-  parallel:
-    matrix:
-      - VERSION:
-        - "38"
-        - "39"
-        - "310"
-
 build-linux:
-  extends: [.linux-version-matrix]
+  extends: [.python-version-matrix]
   stage: build
   needs: [check-format]
   image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14-manylinux2014
@@ -69,23 +61,21 @@ build-linux:
     - cp dist/wheelhouse/*.whl ./
 
 build-windows:
-  extends: [.windows-version-matrix]
+  extends: [.python-version-matrix]
   stage: build
   tags: [mcasm-windows]
   artifacts:
     paths:
       - mcasm*.whl
   script:
-    - echo "Building wheel for Python $VERSION";
-    - pip="/cygdrive/c/Python${VERSION}/Scripts/pip.exe";
-    - pipx=$(cygpath -w "/cygdrive/c/Python${VERSION}/Scripts/pipx.exe");
-    - $pip install -r requirements-dev.txt;
-    - $pip install pipx;
-    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $pipx run build --wheel" | tee /dev/null;
+    - pip="/cygdrive/c/Python310/Scripts/pip.exe";
+    - $pip install uv
+    - uv=$(cygpath -w "/cygdrive/c/Python310/Scripts/uv.exe");
+    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $uv tool run --python=$VERSION --from=build pyproject-build --wheel" | tee /dev/null;
     - cp dist/mcasm*.whl ./
 
 test-linux:
-  extends: .linux-version-matrix
+  extends: .python-version-matrix
   image: python:$VERSION-slim
   stage: test
   needs: [build-linux]

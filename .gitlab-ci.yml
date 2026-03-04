@@ -33,43 +33,50 @@ check-format:
       EOF
       ) && exit 1)
 
+.python-version-matrix:
+  parallel:
+    matrix:
+      - VERSION:
+        - "3.8"
+        - "3.9"
+        - "3.10"
+        - "3.11"
+        - "3.12"
+        - "3.13"
+        - "3.14"
+
 build-linux:
+  extends: [.python-version-matrix]
   stage: build
   needs: [check-format]
-  image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14
+  image: $DOCKER_REGISTRY/rewriting/mc-asm/llvm:14-manylinux2014
   artifacts:
     name: "$CI_COMMIT_REF_NAME-$CI_JOB_NAME"
     paths:
       - mcasm*.whl
     expire_in: 1 week
   script:
-    - python3.7 -m build --wheel
-    - python3.8 -m build --wheel
-    - python3.9 -m build --wheel
-    - python3.10 -m build --wheel
-    - find dist -name \*.whl -print0 | xargs -0 -n1 auditwheel repair -w dist/wheelhouse
+    - python$VERSION -m build --wheel
+    - auditwheel repair -w dist/wheelhouse dist/*.whl
     - cp dist/wheelhouse/*.whl ./
 
 build-windows:
+  extends: [.python-version-matrix]
   stage: build
   tags: [mcasm-windows]
-  variables:
-    PYTHON_VERSIONS: "37 38 39 310"
   artifacts:
     paths:
       - mcasm*.whl
   script:
-    - for version in $PYTHON_VERSIONS; do
-        echo "Building wheel for Python $version";
-        pip="/cygdrive/c/Python${version}/Scripts/pip.exe";
-        pipx=$(cygpath -w "/cygdrive/c/Python${version}/Scripts/pipx.exe");
-        $pip install -r requirements-dev.txt;
-        $pip install pipx;
-        cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $pipx run build --wheel" | tee /dev/null;
-      done
+    - pip="/cygdrive/c/Python310/Scripts/pip.exe";
+    - $pip install uv
+    - uv=$(cygpath -w "/cygdrive/c/Python310/Scripts/uv.exe");
+    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $uv tool run --python=$VERSION --from=build pyproject-build --wheel" | tee /dev/null;
     - cp dist/mcasm*.whl ./
 
-.test-linux: &test_linux
+test-linux:
+  extends: .python-version-matrix
+  image: python:$VERSION-slim
   stage: test
   needs: [build-linux]
   script:
@@ -80,22 +87,6 @@ build-windows:
     when: always
     reports:
       junit: report.xml
-
-test-linux-py37:
-  image: python:3.7-slim
-  <<: *test_linux
-
-test-linux-py38:
-  image: python:3.9-slim
-  <<: *test_linux
-
-test-linux-py39:
-  image: python:3.9-slim
-  <<: *test_linux
-
-test-linux-py310:
-  image: python:3.10-slim
-  <<: *test_linux
 
 # This job ensures that:
 #   - Release branches never publish -dev packages, and packages

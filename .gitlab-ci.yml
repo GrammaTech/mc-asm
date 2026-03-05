@@ -88,6 +88,25 @@ test-linux:
     reports:
       junit: report.xml
 
+test-windows:
+  extends: [.python-version-matrix]
+  stage: test
+  tags: [mcasm-windows]
+  needs: [build-windows]
+  script:
+    - pip=/cygdrive/c/Python310/Scripts/pip.exe
+    - $pip install uv
+    - uv=/cygdrive/c/Python310/Scripts/uv.exe
+    - $uv venv --python=$VERSION
+    - $uv pip install -r requirements-dev.txt
+    - $uv pip install --no-index --find-links ./ mcasm
+    - source .venv/Scripts/activate
+    - python -m pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+
 # This job ensures that:
 #   - Release branches never publish -dev packages, and packages
 #     on release branches are never overwritten.  This behavior coincides

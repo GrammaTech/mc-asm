@@ -320,3 +320,52 @@ def test_python_exceptions():
         "change_section",
         # emit_instruction should not be called due to the raised exception
     ]
+
+
+class FrameRecorder(mcasm.Streamer):
+    """
+    A Streamer that records whether each CFI procedure is simple.
+    """
+    def __init__(self):
+        self.is_simple = []
+        super().__init__()
+
+    def emit_cfi_start_proc_impl(self, state, frame):
+        self.is_simple.append(frame.is_simple)
+
+
+@pytest.mark.parametrize(
+    ("directive", "expected"),
+    (
+        (".cfi_startproc", False),
+        (".cfi_startproc simple", True),
+    ),
+)
+def test_cfi_startproc_is_simple(directive: str, expected: bool):
+    """
+    Test that DwarfFrameInfo.is_simple reflects the `simple` argument of
+    .cfi_startproc.
+    """
+    asm = mcasm.Assembler("x86_64-linux-gnu")
+    asm.implicit_cfi_procedure = False
+    streamer = FrameRecorder()
+    assert asm.assemble(
+        streamer,
+        f"""
+        {directive}
+        .cfi_undefined 15
+        .cfi_endproc
+        """,
+    )
+    assert streamer.is_simple == [expected]
+
+
+def test_implicit_cfi_procedure_is_not_simple():
+    """
+    Test that implicit CFI procedures are not simple.
+    """
+    asm = mcasm.Assembler("x86_64-linux-gnu")
+    asm.implicit_cfi_procedure = True
+    streamer = FrameRecorder()
+    assert asm.assemble(streamer, ".cfi_undefined 15")
+    assert streamer.is_simple == [False]

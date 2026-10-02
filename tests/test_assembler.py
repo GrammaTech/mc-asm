@@ -326,6 +326,7 @@ class FrameRecorder(mcasm.Streamer):
     """
     A Streamer that records whether each CFI procedure is simple.
     """
+
     def __init__(self):
         self.is_simple = []
         super().__init__()

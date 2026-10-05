@@ -92,6 +92,8 @@ llvm::MCRegister unwrap(std::shared_ptr<Register> Value);
 class DwarfFrameInfo : public ValueWithState<llvm::MCDwarfFrameInfo*> {
 public:
   using ValueWithState::ValueWithState;
+
+  bool get_is_simple() const { return Value->IsSimple; }
 };
 
 class Register : public ValueWithState<llvm::MCRegister> {

@@ -1,3 +1,7 @@
+0.4.2 (Unreleased):
+- Exposed whether a CFI procedure was started with `.cfi_startproc simple`
+  through the `DwarfFrameInfo.is_simple` property
+
 0.4.1:
 - Now building packages for Python 3.8 - 3.14
 

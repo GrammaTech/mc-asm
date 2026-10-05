@@ -301,7 +301,8 @@ void mc::register_module(py::module& mcasm) {
       .def_property_readonly("lineno", &SourceLocation::get_lineno)
       .def_property_readonly("offset", &SourceLocation::get_offset);
 
-  py_class_t<DwarfFrameInfo>(mc, "DwarfFrameInfo");
+  py_class_t<DwarfFrameInfo>(mc, "DwarfFrameInfo")
+      .def_property_readonly("is_simple", &DwarfFrameInfo::get_is_simple);
 
   py_class_t<Section>(mc, "Section")
       .def_property_readonly("name", &Section::get_name);

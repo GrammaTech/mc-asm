@@ -283,6 +283,8 @@ class Diagnostic:
 class DwarfFrameInfo:
     @staticmethod
     def _pybind11_conduit_v1_(*args, **kwargs): ...
+    @property
+    def is_simple(self) -> bool: ...
 
 class Expr:
     @staticmethod

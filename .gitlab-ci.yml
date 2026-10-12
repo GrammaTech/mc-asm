@@ -44,6 +44,7 @@ check-format:
         - "3.12"
         - "3.13"
         - "3.14"
+        - "3.15"
 
 build-linux:
   extends: [.python-version-matrix]
@@ -56,7 +57,10 @@ build-linux:
       - mcasm*.whl
     expire_in: 1 week
   script:
-    - python$VERSION -m build --wheel
+    # Take Python from uv instead of the versions in the container so that we
+    # can build the full matrix.
+    - pipx upgrade uv
+    - uv build --wheel --python=$VERSION
     - auditwheel repair -w dist/wheelhouse dist/*.whl
     - cp dist/wheelhouse/*.whl ./
 

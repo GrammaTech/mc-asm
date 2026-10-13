@@ -1,3 +1,6 @@
+0.4.3:
+- Added support for Python 3.15
+
 0.4.2:
 - Exposed whether a CFI procedure was started with `.cfi_startproc simple`
   through the `DwarfFrameInfo.is_simple` property

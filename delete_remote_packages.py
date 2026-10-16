@@ -15,33 +15,35 @@ The remainder is an unlimited list of wheels to be uploaded.
 If any local wheels find a match in name and version in the remote pypi
 repository, the remote will be deleted.
 """
+import os
 import sys
 
 import pkginfo
 import requests
 
 TOKEN = sys.argv[1]
+CI_API_V4_URL = os.environ["CI_API_V4_URL"]
 for wheel_loc in sys.argv[2:]:
     wheel = pkginfo.Wheel(wheel_loc)
+    # This will return an empty list unless both package and version exist.
     response = requests.get(
-        f"https://git.grammatech.com/api/v4/projects/1587/"
-        f"packages?package_name={wheel.name}",
+        f"{CI_API_V4_URL}/projects/1587/packages",
+        params={"package_name": wheel.name, "package_version": wheel.version},
         headers={"PRIVATE-TOKEN": TOKEN},
     )
     if response.status_code != 200:
         raise Exception(
             f"{response.status_code} status code while requesting package "
-            f"listings filtered by local name: {wheel.name}"
+            f"listings filtered by local name and version: {wheel.name} "
+            f"{wheel.version}"
         )
     for package in response.json():
-        if wheel.version == package["version"]:
-            response = requests.delete(
-                f"https://git.grammatech.com/api/v4/projects/1587/packages/"
-                f'{package["id"]}',
-                headers={"PRIVATE-TOKEN": TOKEN},
+        response = requests.delete(
+            package["_links"]["delete_api_path"],
+            headers={"PRIVATE-TOKEN": TOKEN},
+        )
+        if response.status_code != 204:
+            raise Exception(
+                f"{response.status_code} status code while deleting this "
+                f'package: {package["name"]} {package["version"]}'
             )
-            if response.status_code != 204:
-                raise Exception(
-                    f"{response.status_code} status code while deleting this "
-                    f'package: {package["name"]} {package["version"]}'
-                )

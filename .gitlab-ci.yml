@@ -60,7 +60,7 @@ build-linux:
     # Take Python from uv instead of the versions in the container so that we
     # can build the full matrix.
     - pipx upgrade uv
-    - uv build --wheel --python=$VERSION
+    - uv build --wheel --managed-python --python=$VERSION
     - auditwheel repair -w dist/wheelhouse dist/*.whl
     - cp dist/wheelhouse/*.whl ./
 
@@ -75,7 +75,7 @@ build-windows:
     - pip="/cygdrive/c/Python310/Scripts/pip.exe";
     - $pip install uv
     - uv=$(cygpath -w "/cygdrive/c/Python310/Scripts/uv.exe");
-    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $uv tool run --python=$VERSION --from=build pyproject-build --wheel" | tee /dev/null;
+    - cmd /C "C:\\VS\\VC\\Auxiliary\\Build\\vcvars64.bat && $uv tool run --managed-python --python=$VERSION --from=build pyproject-build --wheel" | tee /dev/null;
     - cp dist/mcasm*.whl ./
 
 test-linux:
@@ -101,7 +101,7 @@ test-windows:
     - pip=/cygdrive/c/Python310/Scripts/pip.exe
     - $pip install uv
     - uv=/cygdrive/c/Python310/Scripts/uv.exe
-    - $uv venv --python=$VERSION
+    - $uv venv --managed-python --python=$VERSION
     - $uv pip install -r requirements-dev.txt
     - $uv pip install --no-index --find-links ./ mcasm
     - source .venv/Scripts/activate
